@@ -1,0 +1,66 @@
+# orchard-kukui
+
+Experimental port of the **original Omarchy Desktop** to Google Kukui Chromebooks with MediaTek MT8183 (ARM64), initially the Lenovo IdeaPad Flex 3 Chromebook (`fennel`).
+
+## Status
+
+- Base system: **Arch Linux ARM/aarch64**
+- Desktop: **original Omarchy 4.6.3-1**, not Omarchy A and not the touch-only packages
+- Kernel: custom Nura/pmOS **6.12.87-mt81** build with input and audio configuration changes
+- USB image assembly and static verification are working
+- Hardware validation is still pending; the exact Fennel SKU must be identified on the device
+- v2 did not resolve the keyboard/touchpad issue on hardware; v3 is the current test candidate
+
+## Goals and constraints
+
+- Use **Arch Linux ARM**, not Alpine or Debian, as the base system.
+- Use the **original Omarchy Desktop**, not Omarchy A, `buffyboard`, `wvkbd`, or other touch-only packages.
+- Do **not** add proprietary firmware blobs to the kernel or the Orchard Linux PR. ChromeOS images are used only as read-only analysis references.
+- Do not claim boot, GPU, input, audio, Wi-Fi, suspend, battery, cover, or brightness support without hardware evidence.
+- The eventual Orchard Linux PR must account for Orchard's current Apple-oriented device/platform schema and its pinned Linux 7.4.0 kernel base.
+
+## Repository layout
+
+```text
+README.md
+.gitignore
+docs/
+  PHASES.md              Bring-up phases and verification steps
+  IMAGE.md               USB image layout, build and flash notes
+  CHROMEOS-REA.md        ChromeOS/REA analysis and hardware findings
+  ORCHARD-KERNEL.md      Orchard kernel/version and PR constraints
+  FENNEL.md              Fennel board notes
+  TROUBLESHOOTING.md     Diagnostics and known issues
+  SOURCES.md             Source references
+scripts/
+  assemble-kukui-image.sh
+  verify-kukui.sh
+  ...                    Bring-up and boot-asset helpers
+config/
+  mkinitcpio.conf
+  kernel-6.12.87-kukui-input.aarch64
+  ...                    pacman, Hyprland, fstab and systemd examples
+pr/
+  ...                    Draft Orchard device, compatibility and kernel recipe files
+```
+
+Large USB images, downloaded ChromeOS images, kernel source trees, package caches, and other build artifacts are intentionally not stored in Git.
+
+## Building and testing
+
+1. Prepare the Arch rootfs, kernel, DTBs, initramfs, and signed Depthcharge assets as described in `docs/IMAGE.md` and `docs/CHROMEOS-REA.md`.
+2. Assemble the USB image with `scripts/assemble-kukui-image.sh`; the required environment variables are documented in `docs/IMAGE.md`.
+3. Verify the image with `sfdisk`, `cgpt`, and `scripts/verify-kukui.sh`.
+4. Flash only after identifying the USB device with `lsblk`, then test the hardware and record the results.
+
+## PR preparation
+
+`pr/` contains drafts only, not a ready-to-submit contribution. Orchard's current device schema is Apple-oriented, and its pinned upstream kernel is Linux 7.4.0. A Kukui contribution therefore needs either a port to that kernel series or a separate Kukui platform/package using the pmOS kernel.
+
+## Firmware
+
+No proprietary firmware blobs are included in the kernel or intended for the PR. Firmware files present in a local test rootfs are distribution-provided and are not part of the kernel patch.
+
+## License
+
+GPL-2.0-or-later. See `LICENSE`. Individual kernel patches retain their original licenses.

@@ -1,0 +1,6 @@
+.build/
+*.img
+*.img.work/
+*.zip
+__pycache__/
+*.pyc
