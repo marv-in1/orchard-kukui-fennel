@@ -8,8 +8,8 @@ Experimental port of the **original Omarchy Desktop** to Google Kukui Chromebook
 - Desktop: **original Omarchy 4.6.3-1**, not Omarchy A and not the touch-only packages
 - Kernel: custom Nura/pmOS **6.12.87-mt81** build with input and audio configuration changes
 - USB image assembly and static verification are working
-- Hardware validation is still pending; the exact Fennel SKU must be identified on the device
-- v2 did not resolve the keyboard/touchpad issue on hardware; v3 is the current test candidate
+- Hardware report for v3: keyboard and touchpad work; audio and touchscreen still do not work; other functions are reported as apparently working, with a detailed matrix pending
+- The exact Fennel SKU must still be identified on the device; see `docs/HARDWARE-TEST.md` for results and diagnostics
 
 ## Goals and constraints
 
@@ -28,6 +28,7 @@ docs/
   PHASES.md              Bring-up phases and verification steps
   IMAGE.md               USB image layout, build and flash notes
   CHROMEOS-REA.md        ChromeOS/REA analysis and hardware findings
+  HARDWARE-TEST.md       v3 hardware results and next diagnostics
   ORCHARD-KERNEL.md      Orchard kernel/version and PR constraints
   FENNEL.md              Fennel board notes
   TROUBLESHOOTING.md     Diagnostics and known issues
