@@ -8,9 +8,10 @@ Experimental port of the **original Omarchy Desktop** to Google Kukui Chromebook
 - Desktop: **original Omarchy 4.6.3-1**, not Omarchy A and not the touch-only packages
 - Kernel: custom Nura/pmOS **6.12.87-mt81** build with input and audio configuration changes
 - USB image assembly and static verification are working
-- **v5** is an experimental SSH recovery image with USB-A boot media and USB-C OTG gadget networking; hardware boot testing is still required
-- v5 SHA-256: `13287fa745522309ec4edbe88a70ab397913a04f0ab5d8bd5aa9abdcabd44810`
-- v4 is not suitable for the required port layout: its peripheral-only DTB prevented the kernel from reading `rootpart` on USB-A and caused an emergency shell
+- **v6** is an experimental SSH recovery image with USB-A boot media and USB-C OTG gadget networking; hardware boot testing is still required
+- v6 SHA-256: `17de3c6b3ca063a53c145e251a5083bc87e016b578ac1a410456bcae9f368eee`
+- v6 initializes the MTU3 host before the gadget and includes all five Fennel DTBs
+- v4 and v5 both failed on hardware with the `rootpart` emergency-shell error; do not use them for the required port layout
 - Hardware report for v3: keyboard and touchpad work; audio and touchscreen still do not work; other functions are reported as apparently working, with a detailed matrix pending
 - The exact Fennel SKU must still be identified on the device; see `docs/HARDWARE-TEST.md` for results and diagnostics
 
@@ -32,7 +33,7 @@ docs/
   IMAGE.md               USB image layout, build and flash notes
   CHROMEOS-REA.md        ChromeOS/REA analysis and hardware findings
   HARDWARE-TEST.md       Hardware results and next diagnostics
-  SSH-RECOVERY.md        v5 USB gadget, SSH key and PC setup
+  SSH-RECOVERY.md        v6 USB gadget, SSH key and PC setup
   ORCHARD-KERNEL.md      Orchard kernel/version and PR constraints
   FENNEL.md              Fennel board notes
   TROUBLESHOOTING.md     Diagnostics and known issues
@@ -45,9 +46,11 @@ scripts/
   ...                    Bring-up and boot-asset helpers
 config/
   0001-fennel-usb-gadget.patch
-                         Fennel OTG/role-switch DTB change for v5
+                         Fennel OTG/role-switch DTB change for v6
   0002-mtu3-optional-vbus.patch
                          Optional MTU3 VBUS regulator handling
+  0003-mtu3-host-first.patch
+                         Host-first OTG initialization and host fallback
   ssh/00-kukui-ssh.conf  Key-only root SSH configuration
   systemd/               Role-switch, gadget and static USB network configuration
   mkinitcpio.conf

@@ -1,15 +1,19 @@
-# SSH recovery image (v5)
+# SSH recovery image (v6)
 
 ## Status and scope
 
-The v5 USB image is an **experimental remote-diagnostic image**. It has not
-been boot-tested on the Chromebook yet. v3 remains the image with the normal
-USB host configuration.
+The v6 USB image is an **experimental remote-diagnostic image**. It has not
+been boot-tested on the Chromebook yet. v3 remains the known fallback with the
+normal USB host configuration.
 
-v4 is not suitable for booting from USB-A: its peripheral-only DTB disabled
-xHCI, so the kernel could not read the root filesystem from the boot stick.
+v4 and v5 both failed on hardware with the `rootpart` emergency-shell error.
+v4 used a peripheral-only DTB. v5 used OTG but initialized the MTU3 gadget
+before the host, allowing a gadget failure to prevent xHCI population. v6
+initializes the host first, retains a host-only fallback if gadget setup fails,
+and includes all five Fennel DTBs in the signed FIT. The exact hardware result
+is still pending.
 
-v5 uses the MT8183 controller in **OTG mode**:
+v6 uses the MT8183 controller in **OTG mode**:
 
 - `dr_mode = "otg"` keeps the xHCI host side enabled.
 - USB-A remains available for the boot stick and other host devices.
@@ -116,7 +120,7 @@ mode for diagnosis, write `host` to the role-switch `role` attribute; write
 
 ## Hardware tests still required
 
-Boot v5 with the stick on USB-A and the PC on USB-C, identify the exact Fennel
+Boot v6 with the stick on USB-A and the PC on USB-C, identify the exact Fennel
 SKU with `crossystem hwid` and `/proc/device-tree/model`, then test the role
 switch, USB networking and SSH. Also repeat the audio and touchscreen
-diagnostics from `HARDWARE-TEST.md`; v5 does not claim to fix those issues.
+diagnostics from `HARDWARE-TEST.md`; v6 does not claim to fix those issues.

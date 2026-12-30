@@ -1,0 +1,49 @@
+--- a/drivers/usb/mtu3/mtu3_plat.c
++++ b/drivers/usb/mtu3/mtu3_plat.c
+@@ -411,22 +411,29 @@
+ 		}
+ 		break;
+ 	case USB_DR_MODE_OTG:
+-		ret = ssusb_gadget_init(ssusb);
++		/*
++		 * Populate the host first.  A gadget initialization failure must
++		 * not prevent the kernel from finding a USB boot medium.
++		 */
++		ret = ssusb_host_init(ssusb, node);
+ 		if (ret) {
+-			dev_err(dev, "failed to initialize gadget\n");
++			dev_err(dev, "failed to initialize host\n");
+ 			goto comm_exit;
+ 		}
+ 
+-		ret = ssusb_host_init(ssusb, node);
++		ret = ssusb_gadget_init(ssusb);
+ 		if (ret) {
+-			dev_err(dev, "failed to initialize host\n");
+-			goto gadget_exit;
++			dev_err(dev, "failed to initialize gadget; continuing in host-only mode\n");
++			ssusb->dr_mode = USB_DR_MODE_HOST;
++			break;
+ 		}
+ 
+ 		ret = ssusb_otg_switch_init(ssusb);
+ 		if (ret) {
+ 			dev_err(dev, "failed to initialize switch\n");
+-			goto host_exit;
++			ssusb_gadget_exit(ssusb);
++			ssusb_host_exit(ssusb);
++			goto comm_exit;
+ 		}
+ 		break;
+ 	default:
+@@ -442,10 +449,6 @@
+ 
+ 	return 0;
+ 
+-host_exit:
+-	ssusb_host_exit(ssusb);
+-gadget_exit:
+-	ssusb_gadget_exit(ssusb);
+ comm_exit:
+ 	ssusb_rscs_exit(ssusb);
+ comm_init_err:
