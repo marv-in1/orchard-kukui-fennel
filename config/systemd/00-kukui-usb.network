@@ -1,0 +1,9 @@
+[Match]
+# The gadget driver initially names this interface usb0.  udev may instead
+# apply its predictable name using the fixed gadget MAC address.
+Name=usb0 enx020000770002
+
+[Network]
+Address=192.168.77.2/24
+ConfigureWithoutCarrier=yes
+IPv6AcceptRA=no

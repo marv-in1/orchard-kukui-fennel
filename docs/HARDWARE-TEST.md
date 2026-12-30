@@ -1,12 +1,21 @@
-# Hardware test report — v3 USB image
+# Hardware test report — v3 and v4 USB images
 
-## Image
+## v4 status
+
+`kukui-omarchy-fennel-8g-v4.img` is built and statically verified, but has not
+been boot-tested. It adds SSH over USB RNDIS and uses a peripheral-only Fennel
+USB controller; it does not claim to fix audio or touchscreen support. See
+`SSH-RECOVERY.md` for the PC and SSH setup.
+
+## v3 image and reported results
+
+### Image
 
 - File: `kukui-omarchy-fennel-8g-v3.img`
 - SHA-256: `91f45b4334b0e9e816b9c6810311fe6372fd3c1d2802c2e67313eb0c6eb1ece2`
 - Board family: Fennel, MediaTek MT8183; exact SKU still to be identified on the device
 
-## Reported results
+### Reported results
 
 | Function | Result |
 |---|---|
@@ -18,7 +27,7 @@
 
 These are hardware observations, not static-image assertions. Audio and touchscreen remain open issues.
 
-## Next diagnostics
+### Next diagnostics
 
 Run on the device and attach the output:
 

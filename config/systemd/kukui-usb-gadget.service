@@ -1,0 +1,16 @@
+[Unit]
+Description=Kukui USB network gadget for SSH recovery
+After=sys-kernel-config.mount systemd-modules-load.service
+Wants=sys-kernel-config.mount
+Before=sshd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/kukui-usb-gadget start
+ExecStop=-/usr/local/bin/kukui-usb-gadget stop
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

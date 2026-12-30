@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Configure a USB network gadget for the Kukui SSH recovery image.
+# Default: RNDIS.  Set KUKUI_USB_FUNCTION=ecm for CDC ECM instead.
+# Set KUKUI_UDC to select a specific /sys/class/udc entry if necessary.
+set -euo pipefail
+
+configfs=/sys/kernel/config
+gadget_name=kukui
+gadget=$configfs/usb_gadget/$gadget_name
+function_kind=${KUKUI_USB_FUNCTION:-rndis}
+case $function_kind in
+    rndis|ecm) ;;
+    *) printf 'Unsupported KUKUI_USB_FUNCTION: %s\n' "$function_kind" >&2; exit 2 ;;
+esac
+function_name=$function_kind.usb0
+
+log() { printf 'kukui-usb-gadget: %s\n' "$*"; }
+
+case ${1:-start} in
+    stop)
+        if [[ -d $gadget && -e $gadget/UDC ]]; then
+            current=$(cat "$gadget/UDC" 2>/dev/null || true)
+            if [[ -n $current ]]; then
+                printf '\n' > "$gadget/UDC"
+                log "unbound $current"
+            fi
+        fi
+        exit 0
+        ;;
+    start) ;;
+    *) printf 'Usage: %s [start|stop]\n' "$0" >&2; exit 2 ;;
+esac
+
+modprobe libcomposite
+modprobe u_ether
+modprobe "usb_f_$function_kind"
+
+if ! grep -q " $configfs configfs " /proc/mounts; then
+    mkdir -p "$configfs"
+    mount -t configfs configfs "$configfs"
+fi
+
+# Starting an already active service is harmless.
+if [[ -d $gadget && -s $gadget/UDC ]]; then
+    log "already bound: $(cat "$gadget/UDC")"
+    exit 0
+fi
+
+if [[ ! -d $gadget ]]; then
+    mkdir -p "$gadget"
+    printf '0x1d6b\n' > "$gadget/idVendor"
+    printf '0x0104\n' > "$gadget/idProduct"
+    if [[ -e $gadget/bcdUSB ]]; then
+        printf '0x0200\n' > "$gadget/bcdUSB"
+    fi
+
+    mkdir -p "$gadget/strings/0x409"
+    printf 'Kukui\n' > "$gadget/strings/0x409/manufacturer"
+    printf 'Omarchy SSH recovery\n' > "$gadget/strings/0x409/product"
+    printf 'fennel-ssh\n' > "$gadget/strings/0x409/serialnumber"
+
+    mkdir -p "$gadget/functions/$function_name"
+    # Fixed locally administered addresses make the PC-side setup reproducible.
+    if [[ -e $gadget/functions/$function_name/dev_addr ]]; then
+        printf '02:00:00:77:00:02\n' > "$gadget/functions/$function_name/dev_addr"
+    fi
+    if [[ -e $gadget/functions/$function_name/host_addr ]]; then
+        printf '02:00:00:77:00:01\n' > "$gadget/functions/$function_name/host_addr"
+    fi
+
+    mkdir -p "$gadget/configs/c.1/strings/0x409"
+    printf '%s network\n' "$function_kind" > "$gadget/configs/c.1/strings/0x409/configuration"
+    ln -s "$gadget/functions/$function_name" "$gadget/configs/c.1/$function_name"
+fi
+
+udc=${KUKUI_UDC:-}
+for _ in {1..30}; do
+    if [[ -n $udc ]]; then
+        [[ -e /sys/class/udc/$udc ]] && break
+    else
+        for path in /sys/class/udc/*; do
+            [[ -e $path ]] || continue
+            udc=${path##*/}
+            break
+        done
+        [[ -n $udc ]] && break
+    fi
+    sleep 1
+done
+
+if [[ -z $udc || ! -e /sys/class/udc/$udc ]]; then
+    printf 'No usable USB device controller found.\n' >&2
+    ls -la /sys/class/udc >&2 || true
+    exit 1
+fi
+
+printf '%s\n' "$udc" > "$gadget/UDC"
+log "bound $function_name to $udc; laptop address 192.168.77.2, PC address 192.168.77.1"

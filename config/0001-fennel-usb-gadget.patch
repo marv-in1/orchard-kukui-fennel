@@ -1,0 +1,23 @@
+--- a/arch/arm64/boot/dts/mediatek/mt8183-kukui-jacuzzi-fennel.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt8183-kukui-jacuzzi-fennel.dtsi
+@@ -28,3 +28,20 @@
+ &i2c2 {
+ 	i2c-scl-internal-delay-ns = <21500>;
+ };
++
++/*
++ * SSH recovery images use the USB-C port as a peripheral.  The downstream
++ * Kukui DTS enables host mode by default; peripheral mode avoids guessing at
++ * the board's VBUS regulator and is intentionally limited to these test DTBs.
++ */
++&ssusb {
++	dr_mode = "peripheral";
++};
++
++&usb_host {
++	status = "disabled";
++};
++
++&usb_c0 {
++	data-role = "dual";
++};

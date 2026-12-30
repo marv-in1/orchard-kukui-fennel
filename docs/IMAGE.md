@@ -1,12 +1,32 @@
 # Kukui-USB-Image (Build-Notizen)
 
-**Status: v3 ist gebaut und statisch verifiziert; Hardware-Boot und Funktionstests stehen noch aus.**
+**Status: v4 ist gebaut und statisch verifiziert; Hardware-Boot und Funktionstests stehen noch aus.**
 Das Image ist für den originalen Omarchy-Desktop auf einem Lenovo IdeaPad Flex
 3 Chromebook (`fennel`, MT8183/aarch64) gedacht. Die genaue SKU muss auf dem
 Gerät mit `crossystem hwid` und `/proc/device-tree/model` ermittelt werden.
 V2 löste das Input-Problem auf Hardware nicht; v3 ändert den Kernel selbst.
 
+**v4 ist ein SSH-Recovery-Image:** Es verwendet RNDIS über USB und Root-Login
+nur per SSH-Schlüssel. Der Fennel-Controller ist in v4 ausdrücklich im
+`peripheral`-Modus; der separate xHCI-Kindknoten ist deaktiviert. Daher sind
+USB-Host-Geräte an diesem Port in v4 nicht verfügbar. v3 bleibt das Image mit
+der normalen USB-Host-Konfiguration. Details: [SSH-RECOVERY.md](SSH-RECOVERY.md).
+
 ## Build-Ergebnis
+
+### v4 — SSH-Recovery
+
+- Datei: `kukui-omarchy-fennel-8g-v4.img`, 8 GiB
+- SHA-256: `6727c457d3c7e8fbcd5a57f30ab770817cde381ea963f55c2e1c3ecb5bbdd152`
+- Root-filesystem-UUID: `c42b4590-cdc6-499d-8402-240e048de7db`
+- Kernel: unveränderter `6.12.87-mt81`; neu signiertes Depthcharge-Image mit
+  den Fennel-DTBs `sku1`, `sku6` und `sku7` im Peripheral-Modus
+- SSH: OpenSSH, Root-Login nur mit ED25519-Schlüssel; privater Schlüssel liegt
+  lokal in `.build/ssh/` und nicht im Image/Repository
+- USB: RNDIS, Chromebook `192.168.77.2/24`, PC `192.168.77.1/24`
+- Hardware-Test: noch nicht durchgeführt; Audio und Touchscreen bleiben offen
+
+### v3 — normale USB-Host-Konfiguration
 
 - Datei: `kukui-omarchy-fennel-8g-v3.img`, 8 GiB
 - SHA-256: `91f45b4334b0e9e816b9c6810311fe6372fd3c1d2802c2e67313eb0c6eb1ece2`
@@ -71,9 +91,9 @@ Die folgenden Variablen müssen auf die vorbereiteten Dateien zeigen:
 
 ```bash
 export KUKUI_ROOTFS="$PWD/.build/rootfs"
-export KUKUI_KPART="$PWD/.build/boot/vmlinuz-v3.kpart"
-export KUKUI_LEGACY_EXT2="$PWD/.build/legacy-v3.ext2"
-export KUKUI_OUTPUT="$PWD/kukui-omarchy-fennel-8g-v3.img"
+export KUKUI_KPART="$PWD/.build/boot/vmlinuz-v4.kpart"
+export KUKUI_LEGACY_EXT2="$PWD/.build/legacy-v4.ext2"
+export KUKUI_OUTPUT="$PWD/kukui-omarchy-fennel-8g-v4.img"
 ./scripts/assemble-kukui-image.sh
 ```
 
@@ -87,7 +107,7 @@ Vorher mit `lsblk` das USB-Stick-Device eindeutig identifizieren; kein `/dev/sdX
 blind verwenden.
 
 ```bash
-sudo dd if=kukui-omarchy-fennel-8g.img of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=kukui-omarchy-fennel-8g-v4.img of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 Danach das Chromebook in den Developer Mode versetzen, USB-Boot in den
@@ -105,8 +125,8 @@ cat /proc/cmdline
 ## Verifizierung vor dem Flashen
 
 ```bash
-sfdisk -d kukui-omarchy-fennel-8g.img
-cgpt show kukui-omarchy-fennel-8g.img
+sfdisk -d kukui-omarchy-fennel-8g-v4.img
+cgpt show kukui-omarchy-fennel-8g-v4.img
 ```
 
 Erwartet werden zwei ChromeOS-Kernelpartitionen, ein Legacy-Boot-Flag und die

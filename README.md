@@ -8,6 +8,7 @@ Experimental port of the **original Omarchy Desktop** to Google Kukui Chromebook
 - Desktop: **original Omarchy 4.6.3-1**, not Omarchy A and not the touch-only packages
 - Kernel: custom Nura/pmOS **6.12.87-mt81** build with input and audio configuration changes
 - USB image assembly and static verification are working
+- v4 adds an experimental SSH recovery image with USB RNDIS networking and key-only root access; hardware boot testing is still required
 - Hardware report for v3: keyboard and touchpad work; audio and touchscreen still do not work; other functions are reported as apparently working, with a detailed matrix pending
 - The exact Fennel SKU must still be identified on the device; see `docs/HARDWARE-TEST.md` for results and diagnostics
 
@@ -29,6 +30,7 @@ docs/
   IMAGE.md               USB image layout, build and flash notes
   CHROMEOS-REA.md        ChromeOS/REA analysis and hardware findings
   HARDWARE-TEST.md       v3 hardware results and next diagnostics
+  SSH-RECOVERY.md        v4 USB gadget, SSH key and PC setup
   ORCHARD-KERNEL.md      Orchard kernel/version and PR constraints
   FENNEL.md              Fennel board notes
   TROUBLESHOOTING.md     Diagnostics and known issues
@@ -36,8 +38,13 @@ docs/
 scripts/
   assemble-kukui-image.sh
   verify-kukui.sh
+  kukui-usb-gadget       USB RNDIS/ECM gadget setup for the recovery image
   ...                    Bring-up and boot-asset helpers
 config/
+  0001-fennel-usb-gadget.patch
+                         Fennel peripheral-mode DTB change for v4
+  ssh/00-kukui-ssh.conf  Key-only root SSH configuration
+  systemd/               Gadget unit and static USB network configuration
   mkinitcpio.conf
   kernel-6.12.87-kukui-input.aarch64
   ...                    pacman, Hyprland, fstab and systemd examples
