@@ -1,0 +1,25 @@
+# DRAFT FORM ONLY — NOT VALID AGAINST THE CURRENT ORCHARD SCHEMA.
+# Current schemas/v1/device.schema.json does not permit maker="google" and
+# requires apple_products. This file is a discussion starting point for a
+# future non-Apple/Depthcharge device schema, not a file to submit unchanged.
+
+schema = 1
+kind = "hardware.device"
+
+[device]
+profile = "kukui-fennel-example"
+maker = "google"
+name = "Lenovo IdeaPad Flex 3 Chromebook (MT8183; SKU noch zu bestätigen)"
+dt_compatible = [
+  # SKU-spezifische Werte nach crossystem hwid endgültig auswählen;
+  # google,fennel ist ein Family-Fallback, der auch von fennel14 genutzt wird.
+  "google,fennel-sku1",
+  "google,fennel-sku6",
+  "google,fennel-sku7",
+  "google,fennel",
+  "mediatek,mt8183",
+]
+
+# A future implementation must also define the kernel platform, Depthcharge
+# boot method, firmware sources and feature states. Do not invent receipts,
+# hashes or test results for those fields.

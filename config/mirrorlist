@@ -1,0 +1,4 @@
+# HTTPS mirror used by the upstream Omarchy aarch64 configuration.
+# Package signatures are still required by pacman.conf; database signatures
+# are optional because this mirror does not sign its repository databases.
+Server = https://arm-stable-mirror.omarchy.org/$arch/$repo

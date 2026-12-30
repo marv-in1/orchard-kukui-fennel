@@ -1,0 +1,7 @@
+-- Kukui panel override example for original Omarchy/Hyprland.
+-- Keep Omarchy's monitor panel as the default so the saved mode and scale win.
+-- First inspect the actual output with: hyprctl monitors all
+-- To force a mode for every output, uncomment and adjust the line below:
+-- hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1.0 })
+-- To ignore the panel's saved choices instead, uncomment:
+-- omarchy_monitor_panel_settings = false

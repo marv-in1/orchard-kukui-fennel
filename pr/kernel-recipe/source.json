@@ -1,0 +1,7 @@
+{
+  "repository": "postmarketOS/pmaports",
+  "version": "6.6.36",
+  "commit": "817ed870e92a64963d926354fb74c75090811fcc",
+  "url": "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.6.36.tar.xz",
+  "sha256": "b9676828b737e8fb8eaa5198303d35d35e8df019550be153c8a42c99afe0cdd5"
+}

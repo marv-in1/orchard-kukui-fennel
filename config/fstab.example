@@ -1,0 +1,4 @@
+# Example only: replace UUIDs with `blkid` output on the target.
+# Do not copy this file over an existing /etc/fstab without reviewing it.
+UUID=ROOT_FILESYSTEM_UUID  /          ext4    defaults,noatime  0 1
+UUID=BOOT_FILESYSTEM_UUID  /boot      ext4    defaults          0 2
