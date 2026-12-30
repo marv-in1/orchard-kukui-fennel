@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Select device mode on the USB-C OTG port after the root filesystem is mounted.
+# USB-A remains in host mode, so the USB boot medium stays usable.
+set -euo pipefail
+
+role=
+if [[ -n ${KUKUI_USB_ROLE:-} ]]; then
+    role=/sys/class/usb_role/$KUKUI_USB_ROLE/role
+else
+    for _ in {1..30}; do
+        for path in /sys/class/usb_role/*/role; do
+            [[ -e $path ]] || continue
+            role=$path
+            break 2
+        done
+        sleep 1
+    done
+fi
+
+if [[ -z $role || ! -e $role ]]; then
+    printf 'No USB role switch found.\n' >&2
+    ls -la /sys/class/usb_role >&2 || true
+    exit 1
+fi
+
+current=$(cat "$role")
+printf 'kukui-usb-role: %s is %s; requesting device mode\n' "$role" "$current"
+if [[ $current != device ]]; then
+    printf 'device\n' > "$role"
+fi
+
+for _ in {1..10}; do
+    current=$(cat "$role")
+    [[ $current == device ]] && break
+    sleep 1
+done
+if [[ $current != device ]]; then
+    printf 'USB role did not switch to device (current: %s)\n' "$current" >&2
+    exit 1
+fi
+printf 'kukui-usb-role: USB-C is now in device mode\n'

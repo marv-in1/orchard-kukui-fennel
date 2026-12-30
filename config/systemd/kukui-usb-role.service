@@ -1,0 +1,14 @@
+[Unit]
+Description=Switch Kukui USB-C to device after root mount
+After=local-fs.target
+Before=kukui-usb-gadget.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/kukui-usb-role
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -8,7 +8,9 @@ Experimental port of the **original Omarchy Desktop** to Google Kukui Chromebook
 - Desktop: **original Omarchy 4.6.3-1**, not Omarchy A and not the touch-only packages
 - Kernel: custom Nura/pmOS **6.12.87-mt81** build with input and audio configuration changes
 - USB image assembly and static verification are working
-- v4 adds an experimental SSH recovery image with USB RNDIS networking and key-only root access; hardware boot testing is still required
+- **v5** is an experimental SSH recovery image with USB-A boot media and USB-C OTG gadget networking; hardware boot testing is still required
+- v5 SHA-256: `13287fa745522309ec4edbe88a70ab397913a04f0ab5d8bd5aa9abdcabd44810`
+- v4 is not suitable for the required port layout: its peripheral-only DTB prevented the kernel from reading `rootpart` on USB-A and caused an emergency shell
 - Hardware report for v3: keyboard and touchpad work; audio and touchscreen still do not work; other functions are reported as apparently working, with a detailed matrix pending
 - The exact Fennel SKU must still be identified on the device; see `docs/HARDWARE-TEST.md` for results and diagnostics
 
@@ -29,8 +31,8 @@ docs/
   PHASES.md              Bring-up phases and verification steps
   IMAGE.md               USB image layout, build and flash notes
   CHROMEOS-REA.md        ChromeOS/REA analysis and hardware findings
-  HARDWARE-TEST.md       v3 hardware results and next diagnostics
-  SSH-RECOVERY.md        v4 USB gadget, SSH key and PC setup
+  HARDWARE-TEST.md       Hardware results and next diagnostics
+  SSH-RECOVERY.md        v5 USB gadget, SSH key and PC setup
   ORCHARD-KERNEL.md      Orchard kernel/version and PR constraints
   FENNEL.md              Fennel board notes
   TROUBLESHOOTING.md     Diagnostics and known issues
@@ -39,12 +41,15 @@ scripts/
   assemble-kukui-image.sh
   verify-kukui.sh
   kukui-usb-gadget       USB RNDIS/ECM gadget setup for the recovery image
+  kukui-usb-role         Select USB-C device mode after root mount
   ...                    Bring-up and boot-asset helpers
 config/
   0001-fennel-usb-gadget.patch
-                         Fennel peripheral-mode DTB change for v4
+                         Fennel OTG/role-switch DTB change for v5
+  0002-mtu3-optional-vbus.patch
+                         Optional MTU3 VBUS regulator handling
   ssh/00-kukui-ssh.conf  Key-only root SSH configuration
-  systemd/               Gadget unit and static USB network configuration
+  systemd/               Role-switch, gadget and static USB network configuration
   mkinitcpio.conf
   kernel-6.12.87-kukui-input.aarch64
   ...                    pacman, Hyprland, fstab and systemd examples
@@ -59,7 +64,8 @@ Large USB images, downloaded ChromeOS images, kernel source trees, package cache
 1. Prepare the Arch rootfs, kernel, DTBs, initramfs, and signed Depthcharge assets as described in `docs/IMAGE.md` and `docs/CHROMEOS-REA.md`.
 2. Assemble the USB image with `scripts/assemble-kukui-image.sh`; the required environment variables are documented in `docs/IMAGE.md`.
 3. Verify the image with `sfdisk`, `cgpt`, and `scripts/verify-kukui.sh`.
-4. Flash only after identifying the USB device with `lsblk`, then test the hardware and record the results.
+4. Flash only after identifying the USB device with `lsblk`.
+5. Boot with the **stick on USB-A and the PC on USB-C**, then record the role-switch, SSH, audio, and touchscreen results.
 
 ## PR preparation
 

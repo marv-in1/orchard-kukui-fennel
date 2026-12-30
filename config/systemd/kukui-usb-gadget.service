@@ -1,6 +1,7 @@
 [Unit]
 Description=Kukui USB network gadget for SSH recovery
-After=sys-kernel-config.mount systemd-modules-load.service
+After=sys-kernel-config.mount systemd-modules-load.service kukui-usb-role.service
+Requires=kukui-usb-role.service
 Wants=sys-kernel-config.mount
 Before=sshd.service
 

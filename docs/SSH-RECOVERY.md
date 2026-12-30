@@ -1,27 +1,36 @@
-# SSH recovery image (v4)
+# SSH recovery image (v5)
 
 ## Status and scope
 
-The v4 USB image is an **experimental remote-diagnostic image**. It has not
+The v5 USB image is an **experimental remote-diagnostic image**. It has not
 been boot-tested on the Chromebook yet. v3 remains the image with the normal
 USB host configuration.
 
-v4 changes only the Fennel test DTBs and the root filesystem:
+v4 is not suitable for booting from USB-A: its peripheral-only DTB disabled
+xHCI, so the kernel could not read the root filesystem from the boot stick.
 
-- The MT8183 SSUSB controller is set to `dr_mode = "peripheral"`.
-- The separate xHCI child node is disabled, so this image is **USB-device
-  only**. USB host devices on that port are not available in v4.
-- The USB-C connector data role is `dual`.
-- RNDIS is the default USB network function. The gadget script also supports
-  `KUKUI_USB_FUNCTION=ecm`.
+v5 uses the MT8183 controller in **OTG mode**:
+
+- `dr_mode = "otg"` keeps the xHCI host side enabled.
+- USB-A remains available for the boot stick and other host devices.
+- `role-switch-default-mode = "host"` starts USB-C in host mode.
+- After the root filesystem is mounted, `kukui-usb-role.service` writes
+  `device` to the USB role-switch sysfs attribute.
+- Only after that role switch does `kukui-usb-gadget.service` bind the RNDIS
+  gadget. ECM can be selected with `KUKUI_USB_FUNCTION=ecm`.
 - OpenSSH is enabled with key-only root login. SSH host keys are generated on
   first boot by the existing `sshdgenkeys.service`.
 
-The DTB change is recorded in `config/0001-fennel-usb-gadget.patch`. Peripheral
-mode was chosen deliberately instead of guessing a board-specific VBUS
-regulator for a dual-role/OTG configuration.
+The Fennel DTS change is in `config/0001-fennel-usb-gadget.patch`. The MTU3
+driver change in `config/0002-mtu3-optional-vbus.patch` makes the VBUS
+regulator optional, matching the driver's existing `ssusb_set_vbus()` handling.
+No board-specific VBUS regulator is guessed. Hardware validation is still
+required, especially for VBUS and role switching.
 
-## PC network setup
+## Required port layout
+
+Use **USB-A for the boot stick** and **USB-C for the PC**. Do not try to use
+the same USB-C port for both the boot medium and the PC gadget.
 
 The gadget creates a network interface named `usb0` (udev may use its
 predictable `enx020000770002` name). No DHCP server is used.
@@ -64,19 +73,22 @@ authentication are disabled; only `root` is allowed to log in over SSH.
 ## Diagnostics on the Chromebook
 
 ```bash
-systemctl status kukui-usb-gadget.service sshd.service
+systemctl status kukui-usb-role.service kukui-usb-gadget.service sshd.service
 ip address show
+ls -l /sys/class/usb_role
+cat /sys/class/usb_role/*/role
 cat /sys/kernel/config/usb_gadget/kukui/UDC
 ls -l /sys/class/udc
-journalctl -b -u kukui-usb-gadget.service -u sshd.service --no-pager
-sudo dmesg | grep -iE 'mtu3|usb|gadget|rndis|ecm' | tail -100
+journalctl -b -u kukui-usb-role.service -u kukui-usb-gadget.service -u sshd.service --no-pager
+dmesg | grep -iE 'mtu3|usb|gadget|rndis|ecm|role' | tail -100
 ```
 
-If no UDC appears, check the kernel log and the selected DTB. A specific UDC
-can be selected with a systemd drop-in:
+If no role switch or UDC appears, check the kernel log and the selected DTB.
+A specific UDC or role switch can be selected with systemd drop-ins:
 
 ```bash
 systemctl edit kukui-usb-gadget.service
+systemctl edit kukui-usb-role.service
 ```
 
 ```ini
@@ -84,18 +96,27 @@ systemctl edit kukui-usb-gadget.service
 Environment=KUKUI_UDC=<name-from-/sys/class/udc>
 ```
 
-For ECM instead of RNDIS, use the same drop-in mechanism with:
+or:
+
+```ini
+[Service]
+Environment=KUKUI_USB_ROLE=<name-from-/sys/class/usb_role>
+```
+
+For ECM instead of RNDIS, use the gadget drop-in with:
 
 ```ini
 [Service]
 Environment=KUKUI_USB_FUNCTION=ecm
 ```
 
-Reboot after changing either setting.
+Reboot after changing these settings. To temporarily return USB-C to host
+mode for diagnosis, write `host` to the role-switch `role` attribute; write
+`device` to return to gadget mode.
 
 ## Hardware tests still required
 
-Boot v4, identify the exact Fennel SKU with `crossystem hwid` and
-`/proc/device-tree/model`, then test USB networking and SSH. Also repeat the
-audio and touchscreen diagnostics from `HARDWARE-TEST.md`; v4 does not claim
-to fix those issues.
+Boot v5 with the stick on USB-A and the PC on USB-C, identify the exact Fennel
+SKU with `crossystem hwid` and `/proc/device-tree/model`, then test the role
+switch, USB networking and SSH. Also repeat the audio and touchscreen
+diagnostics from `HARDWARE-TEST.md`; v5 does not claim to fix those issues.
