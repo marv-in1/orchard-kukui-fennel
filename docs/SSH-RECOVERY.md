@@ -1,10 +1,11 @@
-# SSH recovery image (v6)
+# SSH recovery image (v6 — historical experiment)
 
 ## Status and scope
 
-The v6 USB image is an **experimental remote-diagnostic image**. It has not
-been boot-tested on the Chromebook yet. v3 remains the known fallback with the
-normal USB host configuration.
+The v6 USB image was an **experimental remote-diagnostic image**. It is not
+the current test baseline and should not be flashed for the present WLAN work.
+The current image is the v3-based DE-layout image documented in `DE-LAYOUT.md`;
+the original v3 image remains the known fallback.
 
 v4 and v5 both failed on hardware with the `rootpart` emergency-shell error.
 v4 used a peripheral-only DTB. v5 used OTG but initialized the MTU3 gadget

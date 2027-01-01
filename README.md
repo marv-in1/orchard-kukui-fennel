@@ -8,10 +8,10 @@ Experimental port of the **original Omarchy Desktop** to Google Kukui Chromebook
 - Desktop: **original Omarchy 4.6.3-1**, not Omarchy A and not the touch-only packages
 - Kernel: custom Nura/pmOS **6.12.87-mt81** build with input and audio configuration changes
 - USB image assembly and static verification are working
-- **v6** is an experimental SSH recovery image with USB-A boot media and USB-C OTG gadget networking; hardware boot testing is still required
-- v6 SHA-256: `17de3c6b3ca063a53c145e251a5083bc87e016b578ac1a410456bcae9f368eee`
-- v6 initializes the MTU3 host before the gadget and includes all five Fennel DTBs
-- v4 and v5 both failed on hardware with the `rootpart` emergency-shell error; do not use them for the required port layout
+- Current test image: **v3-based DE layout image** `kukui-omarchy-fennel-8g-v3-de.img`; hardware boot testing is still required
+- DE image SHA-256: `3555ecc73878a06cfeef71a82404bbd6c6698fe4007d05cb578f0779d1c4a426`
+- The DE image changes only console/XKB and Hyprland keyboard layout files; the original v3 image remains the unchanged fallback
+- v4–v6 are historical experimental images and are not the recommended test baseline
 - Hardware report for v3: keyboard and touchpad work; audio and touchscreen still do not work; other functions are reported as apparently working, with a detailed matrix pending
 - The exact Fennel SKU must still be identified on the device; see `docs/HARDWARE-TEST.md` for results and diagnostics
 
@@ -31,6 +31,7 @@ README.md
 docs/
   PHASES.md              Bring-up phases and verification steps
   IMAGE.md               USB image layout, build and flash notes
+  DE-LAYOUT.md           v3-based German keyboard test image
   CHROMEOS-REA.md        ChromeOS/REA analysis and hardware findings
   HARDWARE-TEST.md       Hardware results and next diagnostics
   SSH-RECOVERY.md        v6 USB gadget, SSH key and PC setup
@@ -52,6 +53,7 @@ config/
   0003-mtu3-host-first.patch
                          Host-first OTG initialization and host fallback
   ssh/00-kukui-ssh.conf  Key-only root SSH configuration
+  vconsole.conf          German console and XKB layout for the DE test image
   systemd/               Role-switch, gadget and static USB network configuration
   mkinitcpio.conf
   kernel-6.12.87-kukui-input.aarch64

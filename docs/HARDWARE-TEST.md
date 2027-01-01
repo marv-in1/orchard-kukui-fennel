@@ -1,6 +1,17 @@
 # Hardware test report — Kukui USB images
 
-## v6 status
+## Current test image: v3 with DE layout
+
+`kukui-omarchy-fennel-8g-v3-de.img` is the current test image. It is based on
+the known-working v3 boot baseline and changes only the console/XKB and
+Hyprland keyboard layout files to German.
+
+- SHA-256: `3555ecc73878a06cfeef71a82404bbd6c6698fe4007d05cb578f0779d1c4a426`
+- KernelA, KernelB, and Legacy are byte-identical to v3
+- The original `kukui-omarchy-fennel-8g-v3.img` remains the unchanged fallback
+- Hardware boot and Wi-Fi testing are still pending
+
+## Historical v6 status (not recommended for flashing)
 
 `kukui-omarchy-fennel-8g-v6.img` is built and statically verified, but has not
 been boot-tested on the Chromebook yet.

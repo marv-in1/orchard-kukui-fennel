@@ -1,6 +1,7 @@
 # Kukui-USB-Image (Build-Notizen)
 
-**Status: v6 ist gebaut und statisch verifiziert; Hardware-Boot und Funktionstests stehen noch aus.**
+**Aktueller Teststand: `kukui-omarchy-fennel-8g-v3-de.img` mit deutschem Tastatur-Layout; Details in [DE-LAYOUT.md](DE-LAYOUT.md).**  
+Die folgenden v6-Notizen dokumentieren einen früheren experimentellen Stand und sind nicht mehr der empfohlene Flash-Stand.
 Das Image ist für den originalen Omarchy-Desktop auf einem Lenovo IdeaPad Flex
 3 Chromebook (`fennel`, MT8183/aarch64) gedacht. Die genaue SKU muss auf dem
 Gerät mit `crossystem hwid` und `/proc/device-tree/model` ermittelt werden.
@@ -31,7 +32,7 @@ sollten nicht mehr geflasht werden.
 
 ## Build-Ergebnis
 
-### v6 — SSH-Recovery mit OTG und Host-Fallback
+### v6 — früherer experimenteller Stand (nicht mehr empfohlen)
 
 - Datei: `kukui-omarchy-fennel-8g-v6.img`, 8 GiB
 - SHA-256: `17de3c6b3ca063a53c145e251a5083bc87e016b578ac1a410456bcae9f368eee`
