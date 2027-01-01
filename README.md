@@ -33,12 +33,13 @@ docs/
   IMAGE.md               USB image layout, build and flash notes
   DE-LAYOUT.md           v3-based German keyboard test image
   CHROMEOS-REA.md        ChromeOS/REA analysis and hardware findings
+  SOURCE-ATTRIBUTION.md  ChromeOS, VelvetOS, Nura/pmOS and Omarchy sources
   HARDWARE-TEST.md       Hardware results and next diagnostics
-  SSH-RECOVERY.md        v6 USB gadget, SSH key and PC setup
+  SSH-RECOVERY.md        Historical v6 USB recovery notes
   ORCHARD-KERNEL.md      Orchard kernel/version and PR constraints
   FENNEL.md              Fennel board notes
   TROUBLESHOOTING.md     Diagnostics and known issues
-  SOURCES.md             Source references
+  SOURCES.md             General source references and kernel pins
 scripts/
   assemble-kukui-image.sh
   verify-kukui.sh
@@ -76,9 +77,13 @@ Large USB images, downloaded ChromeOS images, kernel source trees, package cache
 
 `pr/` contains drafts only, not a ready-to-submit contribution. Orchard's current device schema is Apple-oriented, and its pinned upstream kernel is Linux 7.4.0. A Kukui contribution therefore needs either a port to that kernel series or a separate Kukui platform/package using the pmOS kernel.
 
-## Firmware
+## Firmware and extracted artifacts
 
-No proprietary firmware blobs are included in the kernel or intended for the PR. Firmware files present in a local test rootfs are distribution-provided and are not part of the kernel patch.
+No proprietary firmware blobs are included in the kernel or intended for the PR.
+ChromeOS firmware was inspected only as a read-only reference. Extracted images,
+DTBs, modules, firmware blobs, and REA raw data remain local under `.build/` and
+are not published in GitHub; see `docs/SOURCE-ATTRIBUTION.md` for the complete
+source and artifact breakdown.
 
 ## License
 

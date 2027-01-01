@@ -2,6 +2,11 @@
 
 **Zweck:** Analyse-Referenz für den Arch-Linux-ARM-/Omarchy-Build. Kein Basiswechsel zu Alpine und keine Hardware-Aussage ohne Boot-Test.
 
+> **Herkunft und Ablage:** Die Übersicht [SOURCE-ATTRIBUTION.md](SOURCE-ATTRIBUTION.md)
+> trennt offizielles ChromeOS, VelvetOS, Nura/pmOS und Omarchy. Die ekstrahierten
+> Binärdateien und REA-Rohdaten liegen nur lokal unter `.build/` und sind nicht
+> Teil des GitHub-Repositories.
+
 ## Quellen und Unterscheidung
 
 1. **Offizielles Google-Recovery-Image** für das Kukui-Hauptboard `jacuzzi` (enthält Fennel):
