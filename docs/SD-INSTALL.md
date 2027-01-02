@@ -228,3 +228,23 @@ upgrade was performed.
 that its `Home` window was visible and correctly rendered. The test window was
 closed afterward. Optional `localsend` and `tailscale` integrations remain disabled because those
 packages are not installed.
+
+## Omarchy preinstall applications
+
+The following 12 official Omarchy preinstall applications were installed;
+`pinta` was intentionally excluded:
+
+```text
+aether cliamp libreoffice-fresh obsidian omacut monologue omacalc omawrite
+hype signed fantasi flowtunes
+```
+
+All 12 packages provide desktop entries. `omacalc` was also launched successfully
+and its `Calculator` window was confirmed visually. `libreoffice-fresh-i18n` was
+not available in the current synchronized repositories. `omarchy-local-ai` is an
+optional runtime for Fantasi and Flowtunes and was not installed.
+
+`localsend 1.19.1-1` is installed and its application server starts, but the
+Folio `Share → LocalSend…` entry was not visible during the final menu test.
+The package and a user-level absolute-path plugin override remain on the system
+for later investigation; Tailscale was not installed.
