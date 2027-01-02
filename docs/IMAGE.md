@@ -1,6 +1,10 @@
 # Kukui-USB-Image (Build-Notizen)
 
-**Aktueller Teststand: `kukui-omarchy-fennel-8g-v3-de.img` mit deutschem Tastatur-Layout; Details in [DE-LAYOUT.md](DE-LAYOUT.md).**  
+> **Current status:** The current test image is v10. See `V10-IMAGE.md` for its
+> hash and contents, and `README.md` for the hardware results. The v3/v6 notes
+> below are historical and may contain outdated status statements.
+
+**Historischer Teststand: `kukui-omarchy-fennel-8g-v3-de.img` mit deutschem Tastatur-Layout; Details in [DE-LAYOUT.md](DE-LAYOUT.md).**
 Die folgenden v6-Notizen dokumentieren einen früheren experimentellen Stand und sind nicht mehr der empfohlene Flash-Stand.
 Das Image ist für den originalen Omarchy-Desktop auf einem Lenovo IdeaPad Flex
 3 Chromebook (`fennel`, MT8183/aarch64) gedacht. Die genaue SKU muss auf dem

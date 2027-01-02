@@ -1,6 +1,10 @@
 # Hardware test report — Kukui USB images
 
-## Current test image: v3 with DE layout
+> **Current status:** See `README.md` and `V10-HARDWARE-TEST.md` for the tested
+> Fennel SKU6 hardware matrix and the v10 audio findings. The v3 section below
+> is historical and its pending-test notes are outdated.
+
+## Historical test image: v3 with DE layout
 
 `kukui-omarchy-fennel-8g-v3-de.img` is the current test image. It is based on
 the known-working v3 boot baseline and changes only the console/XKB and

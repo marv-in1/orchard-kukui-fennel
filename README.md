@@ -1,90 +1,145 @@
 # orchard-kukui
 
-Experimental port of the **original Omarchy Desktop** to Google Kukui Chromebooks with MediaTek MT8183 (ARM64), initially the Lenovo IdeaPad Flex 3 Chromebook (`fennel`).
+Experimental port of the **original Omarchy Desktop** to Google Kukui Chromebooks
+with MediaTek MT8183 (ARM64). The tested board is **Google Fennel SKU6**; the
+correct device-tree blob is `mt8183-kukui-jacuzzi-fennel-sku6.dtb`.
 
-## Status
+This repository contains documentation, configuration examples, build helpers,
+and draft Orchard Linux contribution files. USB images, ChromeOS images, kernel
+source trees, package caches, private keys, and firmware blobs are not stored in
+Git.
 
-- Base system: **Arch Linux ARM/aarch64**
-- Desktop: **original Omarchy 4.6.3-1**, not Omarchy A and not the touch-only packages
-- Kernel: custom Nura/pmOS **6.12.87-mt81** build with input and audio configuration changes
-- USB image assembly and static verification are working
-- Current test image: **v3-based DE layout image** `kukui-omarchy-fennel-8g-v3-de.img`; hardware boot testing is still required
-- DE image SHA-256: `3555ecc73878a06cfeef71a82404bbd6c6698fe4007d05cb578f0779d1c4a426`
-- The DE image changes only console/XKB and Hyprland keyboard layout files; the original v3 image remains the unchanged fallback
-- v4–v6 are historical experimental images and are not the recommended test baseline
-- Hardware report for v3: keyboard and touchpad work; audio and touchscreen still do not work; other functions are reported as apparently working, with a detailed matrix pending
-- The exact Fennel SKU must still be identified on the device; see `docs/HARDWARE-TEST.md` for results and diagnostics
+## Current status
 
-## Goals and constraints
+- Base system: **Arch Linux ARM/aarch64**.
+- Desktop: **original Omarchy Desktop 4.6.3-1**, not Omarchy A and not the
+  touch-only `buffyboard`, `wvkbd`, or related packages.
+- Kernel: custom Nura/pmOS **6.12.87-mt81** build with Kukui/MT8183 patches and
+  project configuration. This is not the Apple-specific Orchard kernel.
+- Current test image: `kukui-omarchy-fennel-8g-v10.img`, 8 GiB.
+- v10 SHA-256: `1aeea748e3ab8394bca0b6c03063591cbce7afc2c31fc001daac301b91ab56e4`.
+- The v10 image passed static filesystem, payload, partition-layout, and boot-asset
+  verification. Hardware results below were observed on the running v10 test
+  system; they do not validate a future image or a newer kernel.
+- Some older documents in `docs/` describe earlier image baselines and may contain
+  outdated “pending” status notes. The README and the v10 documents are the
+  current status reference.
 
-- Use **Arch Linux ARM**, not Alpine or Debian, as the base system.
-- Use the **original Omarchy Desktop**, not Omarchy A, `buffyboard`, `wvkbd`, or other touch-only packages.
-- Do **not** add proprietary firmware blobs to the kernel or the Orchard Linux PR. ChromeOS images are used only as read-only analysis references.
-- Do not claim boot, GPU, input, audio, Wi-Fi, suspend, battery, cover, or brightness support without hardware evidence.
-- The eventual Orchard Linux PR must account for Orchard's current Apple-oriented device/platform schema and its pinned Linux 7.4.0 kernel base.
+## Hardware results
+
+| Function | Status | Evidence and remaining limitations |
+|---|---|---|
+| USB boot / root filesystem | Working | The v10 test system booted to the desktop. Historical v4–v6 images failed with the `rootpart` emergency-shell error and should not be used as the current baseline. |
+| Internal display | Working | Internal `eDP-1`, 1366x768 at approximately 60 Hz. |
+| Brightness | Working | Keyboard brightness controls were confirmed on the running system. |
+| Keyboard | Working with `keyd` remapping | Internal keyboard ID `0000:0000:af5c732c`. Chromebook-specific top-row keys are mapped through `keyd`; Launcher combinations provide the function-key layer. |
+| Touchpad | Working | Synaptics TM3190-009 input was confirmed. |
+| Touchscreen | Working | SKU6 reset handling requires a delay of approximately 200 ms; `hid-over-i2c` device `04F3:2D64` was confirmed. |
+| Wi-Fi and SSH | Working | Qualcomm Atheros `QCNFA324`, using the `ath10k_sdio` stack. `wlan0` received an address and key-only root SSH worked. |
+| GPU | Working | `eglinfo` through Wayland identified **Mali-G72 MC3 (Panfrost)**. MT8183 does not use PowerVR on this board. |
+| Internal speakers | Working | Audible playback was confirmed. |
+| Internal microphone | Working | The official route uses capture device `hw:mt8183da7219rt1,5`; clear speech was confirmed after correcting the capture device and gain. |
+| Wired headset | Partial / known audio issue | Audible stereo headphone output was confirmed. A low-level crackle or noise of about one to two seconds can occur at the transition from tone to digital silence. Headset buttons and complete headset-microphone behavior still need testing. |
+| Bluetooth | Working with caveats | A Fairbuds headset paired and AAC A2DP audio was confirmed. Automatic reconnection after suspend is not always reliable. `bt-agent.service` repeatedly reports that `/usr/bin/bt-agent` is missing, despite Bluetooth working. |
+| HDMI / DisplayPort video | Working | An external `DP-1` monitor was detected at 1920x1080 and remained available after suspend/resume. |
+| HDMI audio | Not tested separately | Video output is confirmed; HDMI audio still needs a separate test. |
+| Suspend / resume | Working with caveats | Deep suspend and resume were confirmed. Wi-Fi and HDMI remained available; Bluetooth reconnection can require manual intervention. |
+| Battery | Working | `upower` and the Omarchy battery indicator were confirmed. The battery is exposed as `sbs-12-000b`. |
+| Lid / cover detection | Not tested | This remains an open hardware test. |
+| Linux 7.x kernel | Not tested | The current test kernel is 6.12.87-mt81. A newer-kernel evaluation is still pending. |
+
+## Audio findings
+
+The original ChromeOS UCM/CRAS configuration was inspected only as a read-only
+reference. The Arch test system actively uses the UCM2 configuration supplied by
+`alsa-ucm-conf` for `mt8183_da7219_rt1015p`.
+
+The official headphone route uses:
+
+```text
+Out DAIL Mux = DAIL
+Out DAIR Mux = DAIR
+Out DACL Mux = DAIL
+Out DACR Mux = DAIR
+```
+
+Short direct-ALSA tones through `hw:0,0` and `plughw:0,0`, in S16LE and S32LE,
+were audible on both headphone channels without post-tone noise. An extended
+sequence containing tone and digital silence produced approximately one to two
+seconds of low-level crackling at the tone-to-silence transition with **both
+direct ALSA and PipeWire**. Therefore this is not a PipeWire-only or suspend-only
+problem.
+
+Disabling WirePlumber's automatic suspend, disabling ALSA mmap, changing the
+PipeWire path to `plughw`, and enabling headphone zero-crossing did not produce a
+confirmed improvement. No persistent fix is claimed for this low-level silence
+noise. The user does not consider it blocking during normal use.
+
+The running test system was returned to muted outputs with zero-crossing
+disabled. Temporary UCM copies and diagnostic PipeWire drop-ins were removed.
+The `91-kukui-capture-channels.conf` override and `mesa-utils` were present only
+on the running test system, **not in the v10 image**; they must be reviewed before
+any future image is built.
+
+See [the audio diagnostic report](docs/AUDIO-UCM.md) and the
+[v10 hardware checklist](docs/V10-HARDWARE-TEST.md) for details.
+
+## Image versions and fallbacks
+
+The current v10 image is documented in [V10-IMAGE.md](docs/V10-IMAGE.md). Older
+v3, v7, v8, and v9 images remain local fallback/test baselines and are not
+published in Git. In particular, v4–v6 are historical experiments with the
+`rootpart` boot failure and are not recommended for flashing.
+
+To flash an image, identify the USB device carefully with `lsblk` first. **The
+following command erases the selected block device:**
+
+```bash
+sudo dd if=kukui-omarchy-fennel-8g-v10.img of=/dev/sdX bs=4M status=progress conv=fsync
+```
+
+Static image verification is not a substitute for a hardware boot test.
+
+## Building and testing
+
+1. Prepare the Arch rootfs, kernel, DTBs, initramfs, and signed Depthcharge assets
+   as described in `docs/IMAGE.md` and `docs/CHROMEOS-REA.md`.
+2. Assemble and verify the image with `scripts/assemble-kukui-image.sh` and
+   `scripts/verify-kukui.sh`.
+3. Flash only after identifying the USB device with `lsblk`.
+4. Boot from USB-A and run the checklist in `docs/V10-HARDWARE-TEST.md`.
+5. Record the exact board model, kernel version, command output, and any failures.
+
+## Orchard Linux PR preparation
+
+`pr/` contains drafts only; no Orchard Linux pull request has been opened. The
+current Orchard device schema is Apple-oriented, and the kernel baseline needs
+further evaluation for a Kukui contribution. A future contribution must address
+the device schema and either use a suitable newer kernel or a separate Kukui
+platform/package based on the pmOS kernel.
+
+No proprietary firmware blobs are added to the kernel or intended for the Orchard
+PR. ChromeOS firmware and images were inspected only as read-only references.
 
 ## Repository layout
 
 ```text
-README.md
-.gitignore
-docs/
-  PHASES.md              Bring-up phases and verification steps
-  IMAGE.md               USB image layout, build and flash notes
-  DE-LAYOUT.md           v3-based German keyboard test image
-  CHROMEOS-REA.md        ChromeOS/REA analysis and hardware findings
-  SOURCE-ATTRIBUTION.md  ChromeOS, VelvetOS, Nura/pmOS and Omarchy sources
-  HARDWARE-TEST.md       Hardware results and next diagnostics
-  SSH-RECOVERY.md        Historical v6 USB recovery notes
-  ORCHARD-KERNEL.md      Orchard kernel/version and PR constraints
-  FENNEL.md              Fennel board notes
-  TROUBLESHOOTING.md     Diagnostics and known issues
-  SOURCES.md             General source references and kernel pins
-scripts/
-  assemble-kukui-image.sh
-  verify-kukui.sh
-  kukui-usb-gadget       USB RNDIS/ECM gadget setup for the recovery image
-  kukui-usb-role         Select USB-C device mode after root mount
-  ...                    Bring-up and boot-asset helpers
-config/
-  0001-fennel-usb-gadget.patch
-                         Fennel OTG/role-switch DTB change for v6
-  0002-mtu3-optional-vbus.patch
-                         Optional MTU3 VBUS regulator handling
-  0003-mtu3-host-first.patch
-                         Host-first OTG initialization and host fallback
-  ssh/00-kukui-ssh.conf  Key-only root SSH configuration
-  vconsole.conf          German console and XKB layout for the DE test image
-  systemd/               Role-switch, gadget and static USB network configuration
-  mkinitcpio.conf
-  kernel-6.12.87-kukui-input.aarch64
-  ...                    pacman, Hyprland, fstab and systemd examples
-pr/
-  ...                    Draft Orchard device, compatibility and kernel recipe files
+README.md                 Current hardware, audio, and project status
+docs/                     Bring-up, image, hardware, source, and diagnostic notes
+config/                   Kernel, pacman, input, and system configuration examples
+scripts/                  Image, kernel, detection, and verification helpers
+pr/                       Draft Orchard device, compatibility, and kernel recipe files
 ```
 
-Large USB images, downloaded ChromeOS images, kernel source trees, package caches, and other build artifacts are intentionally not stored in Git.
+Large USB images, downloaded ChromeOS images, kernel source trees, package
+caches, REA raw data, and other build artifacts are intentionally excluded.
 
-## Building and testing
+## Sources and license
 
-1. Prepare the Arch rootfs, kernel, DTBs, initramfs, and signed Depthcharge assets as described in `docs/IMAGE.md` and `docs/CHROMEOS-REA.md`.
-2. Assemble the USB image with `scripts/assemble-kukui-image.sh`; the required environment variables are documented in `docs/IMAGE.md`.
-3. Verify the image with `sfdisk`, `cgpt`, and `scripts/verify-kukui.sh`.
-4. Flash only after identifying the USB device with `lsblk`.
-5. Boot with the **stick on USB-A and the PC on USB-C**, then record the role-switch, SSH, audio, and touchscreen results.
+Sources include the original ChromeOS recovery image (read-only analysis),
+Nura/pmOS MT8183 kernel support, Arch Linux ARM, and the original Omarchy
+packages. See `docs/SOURCE-ATTRIBUTION.md` and `docs/SOURCES.md` for provenance
+and pins.
 
-## PR preparation
-
-`pr/` contains drafts only, not a ready-to-submit contribution. Orchard's current device schema is Apple-oriented, and its pinned upstream kernel is Linux 7.4.0. A Kukui contribution therefore needs either a port to that kernel series or a separate Kukui platform/package using the pmOS kernel.
-
-## Firmware and extracted artifacts
-
-No proprietary firmware blobs are included in the kernel or intended for the PR.
-ChromeOS firmware was inspected only as a read-only reference. Extracted images,
-DTBs, modules, firmware blobs, and REA raw data remain local under `.build/` and
-are not published in GitHub; see `docs/SOURCE-ATTRIBUTION.md` for the complete
-source and artifact breakdown.
-
-## License
-
-GPL-2.0-or-later. See `LICENSE`. Individual kernel patches retain their original licenses.
+GPL-2.0-or-later. See `LICENSE`. Individual kernel patches retain their original
+licenses.
