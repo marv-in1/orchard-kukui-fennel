@@ -16,13 +16,16 @@ Git.
   touch-only `buffyboard`, `wvkbd`, or related packages.
 - Kernel: custom Nura/pmOS **6.12.87-mt81** build with Kukui/MT8183 patches and
   project configuration. This is not the Apple-specific Orchard kernel.
-- Current test candidate: `kukui-omarchy-fennel-8g-v13.img`, 8 GiB.
-- v13 SHA-256: `e5cda532606f69ad191d0eabec72af41687692fbef91d53a46aad014b6a2c46f`.
-- The v13 image passed static filesystem, module, initramfs/FIT, partition-layout,
-  and root-partition verification. **Its fresh hardware boot test is still pending.**
-- The running V11-based test system confirmed audible HDMI audio after loading
-  the DAPM-route patch. V12's fresh boot exposed the separate early-initramfs
-  issue; V13 patches both the root module and the initramfs/FIT ramdisk.
+- Current test candidate: `kukui-omarchy-fennel-8g-v14.img`, 8 GiB.
+- v14 SHA-256: `ab935110bfc29ce838f110631dff18bf7cbd17fb8e181bf3b8f1ff6a7f478e18`.
+- V14 adds the verified terminal, image-decoding, and Tokyo Night theme-state
+  fixes to V13. It passed static image verification; **its fresh hardware boot
+  test is still pending**.
+- V13 passed its fresh hardware boot test, including audible HDMI audio and
+  password unlock. Its missing terminal/background packages were fixed in the
+  running system and are included in V14.
+- V13 remains preserved at SHA-256
+  `e5cda532606f69ad191d0eabec72af41687692fbef91d53a46aad014b6a2c46f`.
 - v12 remains preserved at SHA-256
   `e728a0b1a8e714ba2d9e76b2fe6a1ee9a26b066f7dd164df1474d59d1edcf483`;
   v11 remains preserved at SHA-256
@@ -39,11 +42,12 @@ Git.
 
 | Function | Status | Evidence and remaining limitations |
 |---|---|---|
-| USB boot / root filesystem | Working on the running V12 fresh boot; V13 fresh boot pending | V12 booted to the desktop and accepted SSH. Historical v4–v6 images failed with the `rootpart` emergency-shell error and are not current baselines. V13 retains the verified boot assets and needs its own fresh-boot test. |
+| USB boot / root filesystem | Working on the V13 fresh boot; V14 boot test pending | V13 booted to the desktop and accepted SSH. Historical v4–v6 images failed with the `rootpart` emergency-shell error and are not current baselines. V14 retains the verified V13 boot assets. |
 | Internal display | Working | Internal `eDP-1`, 1366x768 at approximately 60 Hz. |
 | Brightness | Working | Keyboard brightness controls were confirmed on the running system. |
 | Keyboard | Working with `keyd` remapping | Internal keyboard ID `0000:0000:af5c732c`. Chromebook-specific top-row keys are mapped through `keyd`; Launcher combinations provide the function-key layer. The permanent lock-symbol-key remap is not included in v11. |
-| Omarchy shell / lock screen | Fixed on the running system; fresh V13 boot pending | Missing `socat`, `omarchy-screensaver`, `python-gobject`, and the generated PAM configuration caused IPC, screensaver, idle-helper, and `missing-pam` failures. After installing them and running `omarchy-apply-lock`, the lock screen was visibly confirmed. V13 inherits these fixes; application launching, backgrounds, and password unlock still need fresh-boot regression tests. |
+| Omarchy shell / lock screen | Working on the V13 fresh boot; V14 regression test pending | V13 password unlock was visibly confirmed and the post-unlock status returned `locked:false`. V13 initially lacked terminal/background userspace components; the live fixes are included in V14. |
+| Application launching / desktop background | Working after the live V13 fix; included in V14, fresh boot pending | Installing `xdg-terminal-exec`, `foot`, `imagemagick`, and `qt6-imageformats`, then applying the Tokyo Night theme state made `foot` visible and the background decode correctly. The user confirmed both on screen. |
 | Touchpad | Working with an open phantom-input issue | Synaptics TM3190-009 input was confirmed. Captures also showed unintended `BTN_LEFT` press/release events; this is not yet root-caused. |
 | Touchscreen | Working | SKU6 reset handling requires a delay of approximately 200 ms; `hid-over-i2c` device `04F3:2D64` was confirmed. |
 | Wi-Fi and SSH | Working | Qualcomm Atheros `QCNFA324`, using the `ath10k_sdio` stack. `wlan0` received an address and key-only root SSH worked. |
@@ -54,11 +58,11 @@ Git.
 | Wired headset | Partial / known audio issue | Audible stereo headphone output was confirmed. A low-level crackle or noise of about one to two seconds can occur at the transition from tone to digital silence. Headset buttons and complete headset-microphone behavior still need testing. |
 | Bluetooth | Working with caveats | A Fairbuds headset paired and AAC A2DP audio was confirmed. Automatic reconnection after suspend is not always reliable. `bt-agent.service` repeatedly reports that `/usr/bin/bt-agent` is missing, despite Bluetooth working. |
 | HDMI / DisplayPort video | Working | An external `DP-1` monitor was detected at 1920x1080 and remained available after suspend/resume. |
-| HDMI audio | Working with the live DAPM-route patch; V13 fresh boot pending | Enabling `I2S Playback -> TDM_OUT_PINCTRL` changed the pin control from `Off` to `On`, and a 10-second 440 Hz tone was audible on the external TV. V12's fresh boot still loaded the original early-initramfs module; V13 patches both the root module and the initramfs/FIT ramdisk. See `docs/V13-IMAGE.md`. |
+| HDMI audio | Working on the V13 fresh boot; V14 regression test pending | On the fresh V13 boot, `TDM_OUT_PINCTRL` became `On` during playback and a 10-second 440 Hz tone was audible on the external TV. V13 patches both the root module and the initramfs/FIT ramdisk. See `docs/V13-IMAGE.md`. |
 | Suspend / resume | Working with caveats | Deep suspend and resume were confirmed. Wi-Fi and HDMI remained available; Bluetooth reconnection can require manual intervention. |
 | Battery | Working | `upower` and the Omarchy battery indicator were confirmed. The battery is exposed as `sbs-12-000b`. |
 | Lid / tablet-mode detection | Partial / incorrect behavior | Raw Chrome EC lid and tablet switch events were observed, but incorrect state handling can trigger suspend in tablet mode. The reported lid angle is frequently unreliable. This needs a separate fix; do not blindly invert `SW_LID`. |
-| Linux 7.x kernel | Not tested | The current test kernel is 6.12.87-mt81. A newer-kernel evaluation is pending until the V13 hardware tests are complete. |
+| Linux 7.x kernel | Not tested | The current test kernel is 6.12.87-mt81. A newer-kernel evaluation is pending until the V14 hardware tests are complete. |
 
 ## Audio findings
 
@@ -98,7 +102,8 @@ See [the audio diagnostic report](docs/AUDIO-UCM.md) and the
 
 ## Image versions and fallbacks
 
-The current v13 candidate is documented in [V13-IMAGE.md](docs/V13-IMAGE.md).
+The current v14 candidate is documented in [V14-IMAGE.md](docs/V14-IMAGE.md).
+V13's confirmed fresh-boot results are documented in [V13-IMAGE.md](docs/V13-IMAGE.md).
 The previous v12, v11, and v10 images are documented in [V12-IMAGE.md](docs/V12-IMAGE.md),
 [V11-IMAGE.md](docs/V11-IMAGE.md), and [V10-IMAGE.md](docs/V10-IMAGE.md), and
 remain local fallbacks. The old v3-de and v8 images were removed locally to free
@@ -110,7 +115,7 @@ To flash an image, identify the USB device carefully with `lsblk` first. **The
 following command erases the selected block device:**
 
 ```bash
-sudo dd if=kukui-omarchy-fennel-8g-v13.img of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=kukui-omarchy-fennel-8g-v14.img of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 Replace `/dev/sdX` with the whole USB device, not a partition. Static image
@@ -122,11 +127,11 @@ verification is not a substitute for a hardware boot test.
    as described in `docs/IMAGE.md` and `docs/CHROMEOS-REA.md`.
 2. Assemble and verify the image with `scripts/assemble-kukui-image.sh` and
    `scripts/verify-kukui.sh`.
-3. For the v11 shell/PAM changes and the v13 HDMI module/initramfs patch, follow
-   [V11-REPRODUCIBILITY.md](docs/V11-REPRODUCIBILITY.md) and
-   [V13-IMAGE.md](docs/V13-IMAGE.md).
+3. For the v11 shell/PAM changes, the v13 HDMI module/initramfs patch, and the
+   v14 userspace fixes, follow [V11-REPRODUCIBILITY.md](docs/V11-REPRODUCIBILITY.md),
+   [V13-IMAGE.md](docs/V13-IMAGE.md), and [V14-IMAGE.md](docs/V14-IMAGE.md).
 4. Flash only after identifying the USB device with `lsblk`.
-5. Boot from USB-A and run the checklist in [V13-IMAGE.md](docs/V13-IMAGE.md).
+5. Boot from USB-A and run the checklist in [V14-IMAGE.md](docs/V14-IMAGE.md).
 6. Record the exact board model, kernel version, command output, and any failures.
 
 ## Orchard Linux PR preparation
@@ -158,9 +163,9 @@ excluded.
 
 Sources include the original ChromeOS recovery image (read-only analysis),
 Nura/pmOS MT8183 kernel support, Arch Linux ARM, the original Omarchy packages,
-and the distribution packages used for the v11 shell/PAM fixes. See
+and the distribution packages used for the v11 shell/PAM and v14 userspace fixes. See
 `docs/SOURCE-ATTRIBUTION.md`, `docs/SOURCES.md`,
-`docs/V11-REPRODUCIBILITY.md`, and `docs/V13-IMAGE.md` for provenance, pins,
+`docs/V11-REPRODUCIBILITY.md`, `docs/V13-IMAGE.md`, and `docs/V14-IMAGE.md` for provenance, pins,
 and reproduction steps.
 
 GPL-2.0-or-later. See `LICENSE`. Individual kernel patches retain their original

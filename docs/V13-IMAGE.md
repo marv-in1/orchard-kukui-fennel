@@ -8,7 +8,7 @@
 - Kernel: `6.12.87-mt81` (Nura/pmOS-derived test kernel)
 - Size: 8 GiB (`8589934592` bytes)
 - SHA-256: `e5cda532606f69ad191d0eabec72af41687692fbef91d53a46aad014b6a2c46f`
-- Status: statically built and verified; **fresh hardware boot test pending**
+- Status: fresh hardware boot tested; HDMI audio and password unlock confirmed. V14 is the current userspace candidate.
 
 V12 is preserved unchanged at SHA-256
 `e728a0b1a8e714ba2d9e76b2fe6a1ee9a26b066f7dd164df1474d59d1edcf483`.
@@ -53,19 +53,22 @@ The source patch remains `config/0004-mt8183-hdmi-tdm-pinctrl.patch`.
 The signed kernel partition artifact has SHA-256:
 `7e463280e5fde715169ae683a8bb8df998d3a785a22e8746f6ab0f92665d2992`.
 
-## Hardware tests required after flashing
+## Fresh-boot hardware results and remaining tests
 
 1. Cold-boot V13 from USB and reach the Omarchy desktop without the `rootpart`
-   emergency shell.
+   emergency shell — **confirmed**.
 2. Confirm that the early initramfs loads the patched module. During HDMI
    playback, `TDM_OUT_PINCTRL` must be `On`, and the test tone must be audible
-   on the external TV/monitor.
-3. Recheck the pending V11/V12 regressions: lock-screen password unlock,
-   application launching, and desktop backgrounds.
-4. Recheck Wi-Fi/SSH, keyboard, touchpad, touchscreen, battery indicator,
-   Bluetooth, speaker, microphone, and suspend/resume.
+   on the external TV/monitor — **confirmed on the fresh V13 boot**.
+3. Lock-screen password unlock — **confirmed**; the post-unlock status returned
+   `locked:false`. Application launching and backgrounds initially exposed
+   missing userspace packages; the live fixes are included in V14 and still
+   need a fresh-boot regression test there.
+4. Wi-Fi/SSH, keyboard, touchpad, touchscreen, battery indicator, Bluetooth,
+   speaker, microphone, and suspend/resume were previously confirmed on the
+   running test system; recheck them on V14.
 5. Keep camera, lid/tablet-mode, touchpad phantom-input, and `bt-agent.service`
-   issues separate; V13 does not claim to fix them.
+   issues separate; V13 and V14 do not claim to fix them.
 
 For a user-session audio test, use the `alarm` session environment and a local
 test WAV (the diagnostic WAV is not included in the image):
@@ -87,4 +90,4 @@ KernelB. Binary modules, initramfs images, signing keys, and USB images are not
 stored in Git.
 
 This image does **not** contain a Linux 7.x kernel. The 7.x evaluation remains
-pending until the V13 hardware tests and regression checks are complete.
+pending until the V14 hardware tests and regression checks are complete.
