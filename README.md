@@ -19,10 +19,12 @@ Git.
 - Current test candidate: `kukui-omarchy-fennel-8g-v15.img`, 8 GiB.
 - v15 SHA-256: `adc5cbaea23f61872aaf4e18c258da8851e6c5a38bd42c5a221574f27b7ccd62`.
 - V15 contains the Nura 7.3.7 kernel, modules, and a newly generated initramfs,
-  while retaining the hardware-tested V14 DTBs. It passed static verification;
-  **its fresh hardware boot test is still pending**.
-- V14 remains the last hardware-confirmed image, with desktop rendering, HDMI
-  audio, lock/unlock, input, and deep suspend/resume verified. Its SHA-256 is
+  while retaining the hardware-tested V14 DTBs. It passed static verification
+  and a fresh hardware boot with core regression tests: desktop, input, Wi-Fi,
+  Panfrost, internal/HDMI audio, lock/unlock, battery, and deep suspend/resume.
+  **Bluetooth discovery remains unresolved on V15.**
+- V14 remains the previous hardware-confirmed fallback, with desktop rendering,
+  HDMI audio, lock/unlock, input, and deep suspend/resume verified. Its SHA-256 is
   `ab935110bfc29ce838f110631dff18bf7cbd17fb8e181bf3b8f1ff6a7f478e18`.
 - V13 passed its fresh hardware boot test, including audible HDMI audio and
   password unlock. Its missing terminal/background packages were fixed in the
@@ -35,8 +37,8 @@ Git.
   `b3aa7c398d2d4a32dc28faa38825b0947f6750f8e707997165b818f0cc577ed9`;
   v10 remains the previous fallback at SHA-256
   `1aeea748e3ab8394bca0b6c03063591cbce7afc2c31fc001daac301b91ab56e4`.
-- Hardware results below are from the V14 fresh boot; V15 requires its own
-  kernel and regression tests.
+- Hardware results below distinguish the V15 fresh-boot tests from older V14
+  results; untested V15 items remain explicitly open.
 - Some older documents in `docs/` describe earlier image baselines and may contain
   outdated “pending” status notes. This README and the v15 document are the
   current status reference.
@@ -45,27 +47,27 @@ Git.
 
 | Function | Status | Evidence and remaining limitations |
 |---|---|---|
-| USB boot / root filesystem | Working on the V14 fresh boot | V14 booted to the desktop and accepted SSH. Historical v4–v6 images failed with the `rootpart` emergency-shell error and are not current baselines. |
+| USB boot / root filesystem | Working on the V15 fresh boot | V15 booted to the desktop and accepted SSH with kernel `7.3.7-mt81`. Historical v4–v6 images failed with the `rootpart` emergency-shell error and are not current baselines. |
 | Internal display | Working | Internal `eDP-1`, 1366x768 at approximately 60 Hz. |
-| Brightness | Working | Keyboard brightness controls were confirmed on the running system. |
-| Keyboard | Working with `keyd` remapping | Internal keyboard ID `0000:0000:af5c732c`. Chromebook-specific top-row keys are mapped through `keyd`; Launcher combinations provide the function-key layer. The permanent lock-symbol-key remap is not included in v11. |
-| Omarchy shell / lock screen | Working on the V14 fresh boot | Password unlock was visibly confirmed and the post-unlock status returned `locked:false`. A transient sleep-lock service restart was followed by a healthy active service. |
-| Application launching / desktop background | Working on the V14 fresh boot | The Omarchy launcher started `foot`, and the user confirmed both the terminal and Tokyo Night background on screen. No image-decoding errors were logged. |
-| Touchpad | Working with an open phantom-input issue | Synaptics TM3190-009 input was confirmed. Captures also showed unintended `BTN_LEFT` press/release events; this is not yet root-caused. |
-| Touchscreen | Working | SKU6 reset handling requires a delay of approximately 200 ms; `hid-over-i2c` device `04F3:2D64` was confirmed. |
-| Wi-Fi and SSH | Working | Qualcomm Atheros `QCNFA324`, using the `ath10k_sdio` stack. `wlan0` received an address and key-only root SSH worked. |
-| GPU | Working | `eglinfo` through Wayland identified **Mali-G72 MC3 (Panfrost)**. MT8183 does not use PowerVR on this board. |
+| Brightness | Working on V14; not retested on V15 | Keyboard brightness controls were confirmed on the earlier running system. |
+| Keyboard | Working on V15 with `keyd` remapping | User confirmed keyboard input on the V15 fresh boot. Internal keyboard ID `0000:0000:af5c732c`; Chromebook-specific top-row keys are mapped through `keyd`. The permanent lock-symbol-key remap is not included. |
+| Omarchy shell / lock screen | Working on the V15 fresh boot | Password unlock was visibly confirmed; post-unlock status returned `locked:false`, `lastEvent:unlocked`, and `passwordPam:true`. No failed user units remained. |
+| Application launching / desktop background | Working on the V15 fresh boot | A test `foot` window was mapped and visible in Hyprland; the user confirmed both the terminal and Tokyo Night background. `omarchy-shell shell desktopReady` returned `true`. |
+| Touchpad | Working on V15; phantom-input issue open | The user confirmed touchpad input on the V15 fresh boot. Earlier captures showed unintended `BTN_LEFT` events; this was not root-caused and was not retested on V15. |
+| Touchscreen | Working on V15 | The user confirmed touchscreen input on the V15 fresh boot. Earlier SKU6 testing required a reset delay of approximately 200 ms; `hid-over-i2c` device `04F3:2D64` was confirmed. |
+| Wi-Fi and SSH | Working on V15 and after resume | Qualcomm Atheros `QCNFA324`, using `ath10k_sdio`. `wlan0` remained connected to the FRITZ!Box with `192.168.178.40/24`; key-only root SSH worked. |
+| GPU | Working on V15 | Panfrost is bound to `13040000.gpu`; the kernel initialized **Mali-G72** (`id 0x6221`) and Hyprland used the DRM backend. MT8183 does not use PowerVR on this board. |
 | Camera | Not working visually | UVC streaming produced valid JPEG files, but the captured images were nearly black. This remains unresolved; no camera fix is claimed. |
-| Internal speakers | Working | Audible playback was confirmed. |
-| Internal microphone | Working | The official route uses capture device `hw:mt8183da7219rt1,5`; clear speech was confirmed after correcting the capture device and gain. |
-| Wired headset | Partial / known audio issue | Audible stereo headphone output was confirmed. A low-level crackle or noise of about one to two seconds can occur at the transition from tone to digital silence. Headset buttons and complete headset-microphone behavior still need testing. |
-| Bluetooth | Working with caveats | A Fairbuds headset paired and AAC A2DP audio was confirmed. Automatic reconnection after suspend is not always reliable. `bt-agent.service` repeatedly reports that `/usr/bin/bt-agent` is missing, despite Bluetooth working. |
+| Internal speakers | Working on V15 | A short test tone was audible from the internal speakers; the sink was restored to its original muted state afterward. |
+| Internal microphone | Working on V14; not retested on V15 | The official route uses capture device `hw:mt8183da7219rt1,5`; clear speech was confirmed after correcting the capture device and gain. |
+| Wired headset | Partial on V14; not retested on V15 | Audible stereo headphone output was confirmed. A low-level crackle or noise of about one to two seconds can occur at the transition from tone to digital silence. Headset buttons and complete headset-microphone behavior still need testing. |
+| Bluetooth | V14 worked; V15 discovery failed | V14 paired a Fairbuds headset and confirmed AAC A2DP audio. On V15, two scans with the headset in pairing mode found no devices. The QCA6390 controller is present, but `qca/nvm_00440302_i2s.bin` is missing; `bt-agent.service` also fails because `/usr/bin/bt-agent` is absent. |
 | HDMI / DisplayPort video | Working | An external `DP-1` monitor was detected at 1920x1080 and remained available after suspend/resume. |
-| HDMI audio | Working on the V14 fresh boot | A 10-second 440 Hz tone was audible on the external TV after a fresh V14 boot; `pw-cat` exited successfully. See `docs/V14-IMAGE.md`. |
-| Suspend / resume | Working with caveats | Deep suspend and resume were confirmed on V14. Wi-Fi and HDMI returned correctly; Bluetooth reconnection can require manual intervention. |
-| Battery | Working | `upower` and the Omarchy battery indicator were confirmed. The battery is exposed as `sbs-12-000b`. |
+| HDMI audio | Working on the V15 fresh boot | A short 440 Hz test tone was audible on the external TV after unmuting/raising the test sink; `pw-cat` exited successfully. See `docs/V15-IMAGE.md`. |
+| Suspend / resume | Working on V15 | The journal recorded `PM: suspend entry (deep)` and `PM: suspend exit`; the user confirmed resume. Wi-Fi, both monitors, and Omarchy returned correctly. Bluetooth discovery remains a separate issue. |
+| Battery | Working on V15 | UPower exposed `sbs-12-000b` as model `L20D3PG`; the Omarchy battery indicator was previously confirmed. Some battery estimated-time/energy properties still log kernel warnings. |
 | Lid / tablet-mode detection | Partial / incorrect behavior | Raw Chrome EC lid and tablet switch events were observed, but incorrect state handling can trigger suspend in tablet mode. The reported lid angle is frequently unreliable. This needs a separate fix; do not blindly invert `SW_LID`. |
-| Linux 7.x kernel | Built; hardware test pending | V15 contains Nura 7.3.7-mt81 and passed static verification. V14 remains the hardware-confirmed 6.12.87-mt81 fallback. |
+| Linux 7.x kernel | Core tests passed; Bluetooth caveat | V15 contains Nura 7.3.7-mt81 and passed fresh-boot desktop, input, Wi-Fi, GPU, audio, lock, battery, and suspend/resume tests. Bluetooth discovery is unresolved; V14 remains the 6.12.87-mt81 fallback. |
 
 ## Audio findings
 

@@ -8,10 +8,11 @@
 - Kernel: **Nura `7.3.7-mt81`** (Linux 7.3.7)
 - Size: 8 GiB (`8589934592` bytes)
 - SHA-256: `adc5cbaea23f61872aaf4e18c258da8851e6c5a38bd42c5a221574f27b7ccd62`
-- Status: statically built and verified; **fresh hardware boot test pending**
+- Status: statically verified; fresh hardware boot and core regression tests passed;
+  **Bluetooth discovery remains unresolved**
 
-V14 remains the last hardware-confirmed image and is preserved unchanged at
-SHA-256 `ab935110bfc29ce838f110631dff18bf7cbd17fb8e181bf3b8f1ff6a7f478e18`.
+V14 remains the previous hardware-confirmed fallback and is preserved unchanged
+at SHA-256 `ab935110bfc29ce838f110631dff18bf7cbd17fb8e181bf3b8f1ff6a7f478e18`.
 V15 is a separate kernel-test image; V14 was not overwritten.
 
 ## Kernel source and provenance
@@ -59,25 +60,59 @@ the initramfs has SHA-256
 - No proprietary firmware blobs or private credential files were included in
   the payload. Signing keys and binary images are not stored in Git.
 
-## Hardware tests required after flashing
+## Hardware validation completed (2027-01-02)
 
-1. Cold-boot V15 from USB and confirm `uname -r` is `7.3.7-mt81`.
-2. Reach the Omarchy desktop without the `rootpart` emergency shell.
-3. Recheck Wi-Fi (`ath10k_sdio`), Panfrost GPU, keyboard, touchpad, and
-   touchscreen. The V14 DTBs are intentional; any regression must be diagnosed
-   before replacing them with Nura's newer DTBs.
-4. Recheck internal/HDMI audio, including the TDM output pin control, lock/unlock,
-   battery reporting, and deep suspend/resume.
-5. Keep camera, lid/tablet-mode, touchpad phantom-input, missing `bt-agent`, and
-   headset noise issues separate; V15 does not claim to fix them.
+A fresh USB boot succeeded without the `rootpart` emergency shell. The device
+reported `Google fennel sku6 board` and `uname -r` = `7.3.7-mt81`.
 
-For a user-session audio test, use the `alarm` session environment and a local
-test WAV. List the available sources and sinks first so the HDMI target can be
-selected from the output of the running 7.3.7 kernel:
+Confirmed on V15:
+
+- `omarchy-shell shell desktopReady` returned `true`; a test `foot` window was
+  mapped and visible, and the user confirmed the terminal and Tokyo Night
+  background. The test terminal was closed afterward.
+- Hyprland showed `eDP-1` at 1366x768@60.077 and `DP-1` at 1920x1080@30.
+- Panfrost was bound to `13040000.gpu`; the kernel initialized Mali-G72
+  (`id 0x6221`) and Hyprland used the DRM backend.
+- The user confirmed keyboard, touchpad, and touchscreen input.
+- `wlan0` using `ath10k_sdio` stayed connected to the FRITZ!Box with
+  `192.168.178.40/24`, including after resume.
+- Short test tones were audible through both internal speakers and HDMI. Both
+  `pw-cat` invocations returned `0`. The internal sink was restored to its
+  original muted state after the test.
+- `omarchy-shell lock lock` succeeded and the user unlocked with a password.
+  The post-unlock status was `locked:false`, `lastEvent:unlocked`, and
+  `passwordPam:true`; no failed user units remained.
+- The journal recorded `PM: suspend entry (deep)` and `PM: suspend exit`.
+  After resume, the user confirmed the desktop returned; Wi-Fi, both monitors,
+  and Omarchy were also verified again.
+- UPower exposed battery `sbs-12-000b` as model `L20D3PG` (58% at the final
+  check). USB sysfs devices were also detected.
+
+Open issues and warnings:
+
+- Bluetooth discovery failed in two scans with the headset in pairing mode.
+  The QCA6390 controller is present, but the kernel requests the missing
+  `qca/nvm_00440302_i2s.bin`; only other QCA NVM variants are installed.
+  `bt-agent.service` also fails because `/usr/bin/bt-agent` is missing. No
+  firmware file was changed during diagnosis, and V15 Bluetooth audio is not
+  claimed as working.
+- Kernel messages included a GPIO7 request conflict involving `2-002c` and
+  `elan_i2c` `2-0015`, a long ASoC driver-name warning, a `Playback_2` backend
+  warning, QCA NVM errors, and battery estimated-time/energy property errors.
+  These need separate review even though the core tests passed.
+- Camera, lid/tablet-mode handling, touchpad phantom input, and headset
+  noise/buttons were not retested on V15; their earlier findings remain open.
+
+For another user-session audio test, use the `alarm` session environment and a
+local test WAV. List sinks with `pactl` (this PipeWire version does not support
+`pw-cat -l`), then select a target from that list:
 
 ```bash
-runuser -u alarm -- env XDG_RUNTIME_DIR=/run/user/1000 pw-cat -l
 runuser -u alarm -- env XDG_RUNTIME_DIR=/run/user/1000 \
+  DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus \
+  pactl list short sinks
+runuser -u alarm -- env XDG_RUNTIME_DIR=/run/user/1000 \
+  DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus \
   pw-cat -p --target TARGET_FROM_LIST_ABOVE /path/to/test-tone.wav
 ```
 
