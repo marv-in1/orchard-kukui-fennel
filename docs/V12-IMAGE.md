@@ -1,5 +1,10 @@
 # Kukui Fennel SKU6 — v12 test image
 
+> **Superseded for HDMI audio:** the V12 fresh boot loaded the original module
+> from the early initramfs even though the root module was patched.
+> `TDM_OUT_PINCTRL` consequently remained `Off`. Use V13, which patches both
+> the root module and the initramfs/FIT ramdisk; see `V13-IMAGE.md`.
+
 ## Image
 
 - File: `kukui-omarchy-fennel-8g-v12.img`
