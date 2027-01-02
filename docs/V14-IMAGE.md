@@ -8,7 +8,7 @@
 - Kernel: `6.12.87-mt81` (Nura/pmOS-derived test kernel)
 - Size: 8 GiB (`8589934592` bytes)
 - SHA-256: `ab935110bfc29ce838f110631dff18bf7cbd17fb8e181bf3b8f1ff6a7f478e18`
-- Status: statically built and verified; **fresh hardware boot test pending**
+- Status: fresh hardware boot tested; desktop, HDMI audio, lock/unlock, input, and deep suspend/resume confirmed
 
 V13 remains preserved unchanged at SHA-256
 `e5cda532606f69ad191d0eabec72af41687692fbef91d53a46aad014b6a2c46f`.
@@ -63,19 +63,26 @@ The live V13 verification showed:
 Binary package archives, theme payloads, initramfs images, signing keys, and USB
 images are intentionally not stored in Git.
 
-## Hardware tests required after flashing
+## Fresh-boot hardware results
 
-1. Cold-boot V14 from USB and reach the Omarchy desktop without the `rootpart`
+The following were confirmed on the fresh V14 boot:
+
+1. USB boot reached the Omarchy desktop and accepted SSH without the `rootpart`
    emergency shell.
-2. Confirm that `foot` starts from the Omarchy launcher and that the Tokyo Night
-   background is visible without image-decoding errors.
-3. Recheck password lock/unlock and the post-unlock `locked:false` state.
-4. Recheck HDMI audio: during playback `TDM_OUT_PINCTRL` must be `On`, and the
-   test tone must be audible on the external display.
-5. Recheck Wi-Fi/SSH, keyboard, touchpad, touchscreen, battery indicator,
-   Bluetooth, speakers, microphone, and suspend/resume.
-6. Keep camera, lid/tablet-mode, touchpad phantom-input, missing `bt-agent`, and
-   headset noise issues separate; V14 does not claim to fix them.
+2. The Omarchy launcher started `foot`, and the user confirmed both the terminal
+   and Tokyo Night background on screen. No image-decoding errors were logged.
+3. Password lock/unlock worked; the post-unlock status returned `locked:false`.
+4. A 10-second 440 Hz tone was audible on the external TV, and `pw-cat` exited
+   successfully.
+5. Wi-Fi, internal and external displays, keyboard (including the Chromebook
+   top row), touchpad, touchscreen, and battery reporting were confirmed.
+6. Deep suspend and resume worked; Wi-Fi and HDMI returned correctly. The
+   sleep-lock service had a transient restart but is active again afterward.
+
+Known issues remain separate: camera captures, lid/tablet-mode handling,
+touchpad phantom input, missing `bt-agent`, and headset noise/behavior. V14 does
+not claim to fix them. Bluetooth and speaker/microphone regression tests should
+be repeated if those features are changed later.
 
 For a user-session audio test, use the `alarm` session environment and a local
 test WAV (the diagnostic WAV is not included in the image):
@@ -95,5 +102,5 @@ Omarchy shell so Qt loads `qt6-imageformats`. The build used changed-block
 synchronization rather than a second full root-filesystem copy to conserve disk
 space.
 
-This image does **not** contain a Linux 7.x kernel. The 7.x evaluation remains
-pending until the V14 hardware tests and regression checks are complete.
+This image does **not** contain a Linux 7.x kernel. Evaluation of a newer kernel
+is the next phase after these confirmed V14 tests.

@@ -19,8 +19,8 @@ Git.
 - Current test candidate: `kukui-omarchy-fennel-8g-v14.img`, 8 GiB.
 - v14 SHA-256: `ab935110bfc29ce838f110631dff18bf7cbd17fb8e181bf3b8f1ff6a7f478e18`.
 - V14 adds the verified terminal, image-decoding, and Tokyo Night theme-state
-  fixes to V13. It passed static image verification; **its fresh hardware boot
-  test is still pending**.
+  fixes to V13. It passed static verification and fresh hardware boot tests,
+  including desktop rendering, HDMI audio, lock/unlock, and deep suspend/resume.
 - V13 passed its fresh hardware boot test, including audible HDMI audio and
   password unlock. Its missing terminal/background packages were fixed in the
   running system and are included in V14.
@@ -42,12 +42,12 @@ Git.
 
 | Function | Status | Evidence and remaining limitations |
 |---|---|---|
-| USB boot / root filesystem | Working on the V13 fresh boot; V14 boot test pending | V13 booted to the desktop and accepted SSH. Historical v4–v6 images failed with the `rootpart` emergency-shell error and are not current baselines. V14 retains the verified V13 boot assets. |
+| USB boot / root filesystem | Working on the V14 fresh boot | V14 booted to the desktop and accepted SSH. Historical v4–v6 images failed with the `rootpart` emergency-shell error and are not current baselines. |
 | Internal display | Working | Internal `eDP-1`, 1366x768 at approximately 60 Hz. |
 | Brightness | Working | Keyboard brightness controls were confirmed on the running system. |
 | Keyboard | Working with `keyd` remapping | Internal keyboard ID `0000:0000:af5c732c`. Chromebook-specific top-row keys are mapped through `keyd`; Launcher combinations provide the function-key layer. The permanent lock-symbol-key remap is not included in v11. |
-| Omarchy shell / lock screen | Working on the V13 fresh boot; V14 regression test pending | V13 password unlock was visibly confirmed and the post-unlock status returned `locked:false`. V13 initially lacked terminal/background userspace components; the live fixes are included in V14. |
-| Application launching / desktop background | Working after the live V13 fix; included in V14, fresh boot pending | Installing `xdg-terminal-exec`, `foot`, `imagemagick`, and `qt6-imageformats`, then applying the Tokyo Night theme state made `foot` visible and the background decode correctly. The user confirmed both on screen. |
+| Omarchy shell / lock screen | Working on the V14 fresh boot | Password unlock was visibly confirmed and the post-unlock status returned `locked:false`. A transient sleep-lock service restart was followed by a healthy active service. |
+| Application launching / desktop background | Working on the V14 fresh boot | The Omarchy launcher started `foot`, and the user confirmed both the terminal and Tokyo Night background on screen. No image-decoding errors were logged. |
 | Touchpad | Working with an open phantom-input issue | Synaptics TM3190-009 input was confirmed. Captures also showed unintended `BTN_LEFT` press/release events; this is not yet root-caused. |
 | Touchscreen | Working | SKU6 reset handling requires a delay of approximately 200 ms; `hid-over-i2c` device `04F3:2D64` was confirmed. |
 | Wi-Fi and SSH | Working | Qualcomm Atheros `QCNFA324`, using the `ath10k_sdio` stack. `wlan0` received an address and key-only root SSH worked. |
@@ -58,11 +58,11 @@ Git.
 | Wired headset | Partial / known audio issue | Audible stereo headphone output was confirmed. A low-level crackle or noise of about one to two seconds can occur at the transition from tone to digital silence. Headset buttons and complete headset-microphone behavior still need testing. |
 | Bluetooth | Working with caveats | A Fairbuds headset paired and AAC A2DP audio was confirmed. Automatic reconnection after suspend is not always reliable. `bt-agent.service` repeatedly reports that `/usr/bin/bt-agent` is missing, despite Bluetooth working. |
 | HDMI / DisplayPort video | Working | An external `DP-1` monitor was detected at 1920x1080 and remained available after suspend/resume. |
-| HDMI audio | Working on the V13 fresh boot; V14 regression test pending | On the fresh V13 boot, `TDM_OUT_PINCTRL` became `On` during playback and a 10-second 440 Hz tone was audible on the external TV. V13 patches both the root module and the initramfs/FIT ramdisk. See `docs/V13-IMAGE.md`. |
-| Suspend / resume | Working with caveats | Deep suspend and resume were confirmed. Wi-Fi and HDMI remained available; Bluetooth reconnection can require manual intervention. |
+| HDMI audio | Working on the V14 fresh boot | A 10-second 440 Hz tone was audible on the external TV after a fresh V14 boot; `pw-cat` exited successfully. See `docs/V14-IMAGE.md`. |
+| Suspend / resume | Working with caveats | Deep suspend and resume were confirmed on V14. Wi-Fi and HDMI returned correctly; Bluetooth reconnection can require manual intervention. |
 | Battery | Working | `upower` and the Omarchy battery indicator were confirmed. The battery is exposed as `sbs-12-000b`. |
 | Lid / tablet-mode detection | Partial / incorrect behavior | Raw Chrome EC lid and tablet switch events were observed, but incorrect state handling can trigger suspend in tablet mode. The reported lid angle is frequently unreliable. This needs a separate fix; do not blindly invert `SW_LID`. |
-| Linux 7.x kernel | Not tested | The current test kernel is 6.12.87-mt81. A newer-kernel evaluation is pending until the V14 hardware tests are complete. |
+| Linux 7.x kernel | Not tested | The current test kernel is 6.12.87-mt81. Evaluation of a newer kernel is the next phase after the confirmed V14 tests. |
 
 ## Audio findings
 
