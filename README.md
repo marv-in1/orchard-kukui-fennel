@@ -16,12 +16,16 @@ Git.
   touch-only `buffyboard`, `wvkbd`, or related packages.
 - Kernel: custom Nura/pmOS **6.12.87-mt81** build with Kukui/MT8183 patches and
   project configuration. This is not the Apple-specific Orchard kernel.
-- Current test candidate: `kukui-omarchy-fennel-8g-v11.img`, 8 GiB.
-- v11 SHA-256: `b3aa7c398d2d4a32dc28faa38825b0947f6750f8e707997165b818f0cc577ed9`.
-- The v11 image passed static filesystem, payload, partition-layout, FIT, and
-  signature verification. **Its fresh hardware boot test is still pending.**
-- The last hardware-tested baseline is v10:
-  `kukui-omarchy-fennel-8g-v10.img`, SHA-256
+- Current test candidate: `kukui-omarchy-fennel-8g-v12.img`, 8 GiB.
+- v12 SHA-256: `e728a0b1a8e714ba2d9e76b2fe6a1ee9a26b066f7dd164df1474d59d1edcf483`.
+- The v12 image passed static filesystem, module, partition-layout, and
+  root-partition verification. **Its fresh hardware boot test is still pending.**
+- The running V11-based test system confirmed audible HDMI audio after loading
+  the DAPM-route patch described in `docs/V12-IMAGE.md`; V12 includes that patch
+  in its root filesystem.
+- v11 remains preserved at SHA-256
+  `b3aa7c398d2d4a32dc28faa38825b0947f6750f8e707997165b818f0cc577ed9`;
+  v10 remains the previous fallback at SHA-256
   `1aeea748e3ab8394bca0b6c03063591cbce7afc2c31fc001daac301b91ab56e4`.
 - Hardware results below were observed on the running test system; they do not
   validate a future image or a newer kernel by themselves.
@@ -48,7 +52,7 @@ Git.
 | Wired headset | Partial / known audio issue | Audible stereo headphone output was confirmed. A low-level crackle or noise of about one to two seconds can occur at the transition from tone to digital silence. Headset buttons and complete headset-microphone behavior still need testing. |
 | Bluetooth | Working with caveats | A Fairbuds headset paired and AAC A2DP audio was confirmed. Automatic reconnection after suspend is not always reliable. `bt-agent.service` repeatedly reports that `/usr/bin/bt-agent` is missing, despite Bluetooth working. |
 | HDMI / DisplayPort video | Working | An external `DP-1` monitor was detected at 1920x1080 and remained available after suspend/resume. |
-| HDMI audio | Fix included in v11; not hardware-tested | The v11 Fennel SKU6 DTB adds the IT6505 phandle and `mediatek,hdmi-codec` reference while preserving the other v10 DTB properties. Audible HDMI audio still needs a separate test with an external display/TV. |
+| HDMI audio | Working on the running test system with the DAPM-route patch; V12 fresh boot pending | Enabling `I2S Playback -> TDM_OUT_PINCTRL` changed the pin control from `Off` to `On` during playback, and a 10-second 440 Hz tone was audible on the external TV. V12 includes the patched module; the v11 DTB also retains the IT6505 `mediatek,hdmi-codec` reference. See `docs/V12-IMAGE.md`. |
 | Suspend / resume | Working with caveats | Deep suspend and resume were confirmed. Wi-Fi and HDMI remained available; Bluetooth reconnection can require manual intervention. |
 | Battery | Working | `upower` and the Omarchy battery indicator were confirmed. The battery is exposed as `sbs-12-000b`. |
 | Lid / tablet-mode detection | Partial / incorrect behavior | Raw Chrome EC lid and tablet switch events were observed, but incorrect state handling can trigger suspend in tablet mode. The reported lid angle is frequently unreliable. This needs a separate fix; do not blindly invert `SW_LID`. |
@@ -92,10 +96,10 @@ See [the audio diagnostic report](docs/AUDIO-UCM.md) and the
 
 ## Image versions and fallbacks
 
-The current v11 candidate is documented in [V11-IMAGE.md](docs/V11-IMAGE.md), with
-its source and reproduction notes in [V11-REPRODUCIBILITY.md](docs/V11-REPRODUCIBILITY.md).
-The previous v10 image is documented in [V10-IMAGE.md](docs/V10-IMAGE.md). Older
-v3, v7, v8, and v9 images remain local fallback/test baselines and are not
+The current v12 candidate is documented in [V12-IMAGE.md](docs/V12-IMAGE.md).
+The previous v11 and v10 images are documented in [V11-IMAGE.md](docs/V11-IMAGE.md)
+and [V10-IMAGE.md](docs/V10-IMAGE.md), and remain local fallbacks. The old
+v3-de and v8 images were removed locally to free space for v12; they are not
 published in Git. In particular, v4–v6 are historical experiments with the
 `rootpart` boot failure and are not recommended for flashing.
 
@@ -103,7 +107,7 @@ To flash an image, identify the USB device carefully with `lsblk` first. **The
 following command erases the selected block device:**
 
 ```bash
-sudo dd if=kukui-omarchy-fennel-8g-v11.img of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=kukui-omarchy-fennel-8g-v12.img of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 Replace `/dev/sdX` with the whole USB device, not a partition. Static image
@@ -115,10 +119,11 @@ verification is not a substitute for a hardware boot test.
    as described in `docs/IMAGE.md` and `docs/CHROMEOS-REA.md`.
 2. Assemble and verify the image with `scripts/assemble-kukui-image.sh` and
    `scripts/verify-kukui.sh`.
-3. For the v11 shell/PAM and HDMI changes, follow
-   [V11-REPRODUCIBILITY.md](docs/V11-REPRODUCIBILITY.md).
+3. For the v11 shell/PAM changes and the v12 HDMI module patch, follow
+   [V11-REPRODUCIBILITY.md](docs/V11-REPRODUCIBILITY.md) and
+   [V12-IMAGE.md](docs/V12-IMAGE.md).
 4. Flash only after identifying the USB device with `lsblk`.
-5. Boot from USB-A and run the checklist in [V11-IMAGE.md](docs/V11-IMAGE.md).
+5. Boot from USB-A and run the checklist in [V12-IMAGE.md](docs/V12-IMAGE.md).
 6. Record the exact board model, kernel version, command output, and any failures.
 
 ## Orchard Linux PR preparation
