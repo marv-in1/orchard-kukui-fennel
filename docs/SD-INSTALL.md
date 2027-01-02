@@ -175,3 +175,29 @@ caveat to review, not a claim of missing HDMI video.
 No proprietary firmware blobs, private keys, passwords, or ChromeOS private
 boot keys are included in this repository or added to the kernel by this
 installation procedure.
+
+## Locale and package sources
+
+The SD system was configured with `LANG=de_DE.UTF-8` in `/etc/locale.conf`.
+The locale was generated with `locale-gen`; the console and X11 keyboard layouts
+were already `de`. The timezone was deliberately left unchanged at `UTC`.
+Log out and back into the graphical session to apply the locale to existing
+applications.
+
+Pacman uses these repositories:
+
+```text
+[core]   -> http://mirror.archlinuxarm.org/$arch/$repo
+[extra]  -> http://mirror.archlinuxarm.org/$arch/$repo
+[alarm]  -> http://mirror.archlinuxarm.org/$arch/$repo
+[aur]    -> http://mirror.archlinuxarm.org/$arch/$repo
+[omarchy]-> https://pkgs.omarchy.org/stable/$arch
+```
+
+Thus Omarchy packages come from the Omarchy repository, while the base system
+comes from Arch Linux ARM. The `[aur]` entry is a pacman repository supplied by
+the Arch Linux ARM mirror, not an AUR-helper configuration. The Nura 7.3.7
+kernel and its modules were installed manually from the Nura APK package; they
+are not updated by an ordinary Omarchy repository upgrade. A full system upgrade
+should use `pacman -Syu`, not a partial package upgrade. No package update was
+performed during the locale setup.
