@@ -9,7 +9,7 @@
 - Size: 8 GiB (`8589934592` bytes)
 - SHA-256: `adc5cbaea23f61872aaf4e18c258da8851e6c5a38bd42c5a221574f27b7ccd62`
 - Status: statically verified; fresh hardware boot and core regression tests passed;
-  **Bluetooth discovery remains unresolved**
+  **Bluetooth headset pairing/audio remains unconfirmed**
 
 V14 remains the previous hardware-confirmed fallback and is preserved unchanged
 at SHA-256 `ab935110bfc29ce838f110631dff18bf7cbd17fb8e181bf3b8f1ff6a7f478e18`.
@@ -90,7 +90,9 @@ Confirmed on V15:
 
 Open issues and warnings:
 
-- Bluetooth discovery failed in two scans with the headset in pairing mode.
+- Bluetooth discovery itself works when the scan session is kept open, but the
+  Fairbuds headset was not found in two held scans despite pairing mode being
+  activated. Pairing and Bluetooth audio are therefore not confirmed on V15.
   The QCA6390 controller is present, but the kernel requests the missing
   `qca/nvm_00440302_i2s.bin`; only other QCA NVM variants are installed.
   `bt-agent.service` also fails because `/usr/bin/bt-agent` is missing. No
