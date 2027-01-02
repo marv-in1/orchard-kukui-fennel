@@ -132,3 +132,13 @@ in Git.
 
 This is a kernel-version test, not yet a complete port of Nura's 7.3.7 DTBs or an
 Orchard Linux pull request.
+
+## SD-card clone
+
+A 64 GB SD-card installation was made from this V15 system and fresh-boot
+tested. The card-reader boot, desktop, input, Wi-Fi, GPU, internal/HDMI/Bluetooth
+audio, lock, and deep suspend/resume were confirmed. The SD boot initially
+exposed the missing board-specific HDMI mux route; the minimal route is now
+persisted with `alsactl store` and verified after reboot. See
+[SD-INSTALL.md](SD-INSTALL.md) for the partition layout, clone procedure,
+persistent audio fix, and duplicate-identifier boot safety notes.

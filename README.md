@@ -27,6 +27,10 @@ Git.
 - V14 remains the previous hardware-confirmed fallback, with desktop rendering,
   HDMI audio, lock/unlock, input, and deep suspend/resume verified. Its SHA-256 is
   `ab935110bfc29ce838f110631dff18bf7cbd17fb8e181bf3b8f1ff6a7f478e18`.
+- A 64 GB SD-card installation was also created from V15 and fresh-boot tested.
+  It includes a persistent ALSA HDMI-route fix; see
+  [SD-INSTALL.md](docs/SD-INSTALL.md) for device identification, the clone
+  procedure, verification results, and boot safety notes.
 - V13 passed its fresh hardware boot test, including audible HDMI audio and
   password unlock. Its missing terminal/background packages were fixed in the
   running system and are included in V14.
@@ -62,10 +66,10 @@ Git.
 | Internal speakers | Working on V15 | A short test tone was audible from the internal speakers; the sink was restored to its original muted state afterward. |
 | Internal microphone | Working on V14; not retested on V15 | The official route uses capture device `hw:mt8183da7219rt1,5`; clear speech was confirmed after correcting the capture device and gain. |
 | Wired headset | Partial on V14; not retested on V15 | Audible stereo headphone output was confirmed. A low-level crackle or noise of about one to two seconds can occur at the transition from tone to digital silence. Headset buttons and complete headset-microphone behavior still need testing. |
-| Bluetooth | Working on V15 with Sound On-Ear BT | `Sound On-Ear BT` (`41:42:32:B4:A0:BB`) paired, became trusted/connected, and its Bluetooth sink produced an audible test tone (`pw-cat` rc=0). It reconnected automatically after a second deep suspend/resume. Microphone input was not tested; QCA NVM and missing `bt-agent` warnings remain. |
+| Bluetooth | Working on V15 and the SD installation with Sound On-Ear BT | `Sound On-Ear BT` (`41:42:32:B4:A0:BB`) paired, became trusted/connected, and its Bluetooth sink produced an audible test tone (`pw-cat` rc=0). It reconnected automatically after a second deep suspend/resume. On the SD fresh boot one manual connect retry was needed. Microphone input was not tested; QCA NVM and missing `bt-agent` warnings remain. |
 | HDMI / DisplayPort video | Working | An external `DP-1` monitor was detected at 1920x1080 and remained available after suspend/resume. |
-| HDMI audio | Working on the V15 fresh boot | A short 440 Hz test tone was audible on the external TV after unmuting/raising the test sink; `pw-cat` exited successfully. See `docs/V15-IMAGE.md`. |
-| Suspend / resume | Working on V15 | The journal recorded `PM: suspend entry (deep)` and `PM: suspend exit`; the user confirmed resume. Wi-Fi, both monitors, Omarchy, and Sound On-Ear BT returned correctly; Bluetooth reconnected automatically after the second test. |
+| HDMI audio | Working on V15 and the SD fresh boot | A short 440 Hz test tone was audible on the external TV. The SD installation initially needed the board's HDMI mux route; `Out DACL=DAIL`, `Out DACR=DAIR`, and `HDMI_CH0…7=CH0…CH7` are now persisted with `alsactl store` and verified after reboot. See `docs/SD-INSTALL.md`. |
+| Suspend / resume | Working on V15 and the SD installation | The journal recorded `PM: suspend entry (deep)` and `PM: suspend exit`; the user confirmed resume. Wi-Fi, displays, Omarchy, and Sound On-Ear BT returned correctly; Bluetooth reconnected automatically after the second V15 test. The SD external image was also confirmed after resume. |
 | Battery | Working on V15 | UPower exposed `sbs-12-000b` as model `L20D3PG`; the Omarchy battery indicator was previously confirmed. Some battery estimated-time/energy properties still log kernel warnings. |
 | Lid / tablet-mode detection | Partial / incorrect behavior | Raw Chrome EC lid and tablet switch events were observed, but incorrect state handling can trigger suspend in tablet mode. The reported lid angle is frequently unreliable. This needs a separate fix; do not blindly invert `SW_LID`. |
 | Linux 7.x kernel | Core tests passed | V15 contains Nura 7.3.7-mt81 and passed fresh-boot desktop, input, Wi-Fi, GPU, internal/HDMI/Bluetooth audio, lock, battery, and suspend/resume tests. QCA NVM and missing `bt-agent` warnings remain; V14 is the 6.12.87-mt81 fallback. |
