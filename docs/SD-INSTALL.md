@@ -201,3 +201,30 @@ kernel and its modules were installed manually from the Nura APK package; they
 are not updated by an ordinary Omarchy repository upgrade. A full system upgrade
 should use `pacman -Syu`, not a partial package upgrade. No package update was
 performed during the locale setup.
+
+## Essential desktop packages
+
+The following essential packages and their dependencies were installed on the
+SD system:
+
+```text
+folio gvfs-mtp gvfs-smb gvfs-nfs udisks2 xdg-user-dirs dosfstools exfatprogs
+qtengine gnome-themes-extra gnome-disk-utility grim slurp
+hyprland-preview-share-picker hyprsunset kernel-modules-hook bash-completion
+bluez-tools cups cups-filters cups-pk-helper expac inetutils less man-db
+noto-fonts noto-fonts-emoji nss-mdns pamixer plocate rtkit terminus-font
+tzupdate ufw unzip wireless-regdb wl-clipboard woff2-font-awesome xorg-xrandr
+pipewire-jack qt6-multimedia-ffmpeg
+```
+
+Browser and personal applications were deliberately not installed. The `vi`
+package was excluded because it conflicts with the existing `ex-vi-compat`.
+`pipewire-jack` and `qt6-multimedia-ffmpeg` were selected explicitly for the
+existing PipeWire/FFmpeg setup. The package databases were refreshed with
+`pacman -Sy` after a stale `librist` entry caused a mirror 404; no full system
+upgrade was performed.
+
+`folio 0.8.7-1` was launched in the Hyprland session and the user confirmed
+that its `Home` window was visible and correctly rendered. The test window was
+closed afterward. Optional `localsend` and `tailscale` integrations remain disabled because those
+packages are not installed.
