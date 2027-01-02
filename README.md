@@ -14,13 +14,16 @@ Git.
 - Base system: **Arch Linux ARM/aarch64**.
 - Desktop: **original Omarchy Desktop 4.6.3-1**, not Omarchy A and not the
   touch-only `buffyboard`, `wvkbd`, or related packages.
-- Kernel: custom Nura/pmOS **6.12.87-mt81** build with Kukui/MT8183 patches and
-  project configuration. This is not the Apple-specific Orchard kernel.
-- Current test candidate: `kukui-omarchy-fennel-8g-v14.img`, 8 GiB.
-- v14 SHA-256: `ab935110bfc29ce838f110631dff18bf7cbd17fb8e181bf3b8f1ff6a7f478e18`.
-- V14 adds the verified terminal, image-decoding, and Tokyo Night theme-state
-  fixes to V13. It passed static verification and fresh hardware boot tests,
-  including desktop rendering, HDMI audio, lock/unlock, and deep suspend/resume.
+- Kernel: V15 uses the Nura **7.3.7-mt81** kernel; V14 uses the custom
+  Nura/pmOS **6.12.87-mt81** build. Neither is the Apple-specific Orchard kernel.
+- Current test candidate: `kukui-omarchy-fennel-8g-v15.img`, 8 GiB.
+- v15 SHA-256: `adc5cbaea23f61872aaf4e18c258da8851e6c5a38bd42c5a221574f27b7ccd62`.
+- V15 contains the Nura 7.3.7 kernel, modules, and a newly generated initramfs,
+  while retaining the hardware-tested V14 DTBs. It passed static verification;
+  **its fresh hardware boot test is still pending**.
+- V14 remains the last hardware-confirmed image, with desktop rendering, HDMI
+  audio, lock/unlock, input, and deep suspend/resume verified. Its SHA-256 is
+  `ab935110bfc29ce838f110631dff18bf7cbd17fb8e181bf3b8f1ff6a7f478e18`.
 - V13 passed its fresh hardware boot test, including audible HDMI audio and
   password unlock. Its missing terminal/background packages were fixed in the
   running system and are included in V14.
@@ -32,10 +35,10 @@ Git.
   `b3aa7c398d2d4a32dc28faa38825b0947f6750f8e707997165b818f0cc577ed9`;
   v10 remains the previous fallback at SHA-256
   `1aeea748e3ab8394bca0b6c03063591cbce7afc2c31fc001daac301b91ab56e4`.
-- Hardware results below were observed on the running test system; they do not
-  validate a future image or a newer kernel by themselves.
+- Hardware results below are from the V14 fresh boot; V15 requires its own
+  kernel and regression tests.
 - Some older documents in `docs/` describe earlier image baselines and may contain
-  outdated “pending” status notes. This README and the v13 document are the
+  outdated “pending” status notes. This README and the v15 document are the
   current status reference.
 
 ## Hardware results
@@ -62,7 +65,7 @@ Git.
 | Suspend / resume | Working with caveats | Deep suspend and resume were confirmed on V14. Wi-Fi and HDMI returned correctly; Bluetooth reconnection can require manual intervention. |
 | Battery | Working | `upower` and the Omarchy battery indicator were confirmed. The battery is exposed as `sbs-12-000b`. |
 | Lid / tablet-mode detection | Partial / incorrect behavior | Raw Chrome EC lid and tablet switch events were observed, but incorrect state handling can trigger suspend in tablet mode. The reported lid angle is frequently unreliable. This needs a separate fix; do not blindly invert `SW_LID`. |
-| Linux 7.x kernel | Not tested | The current test kernel is 6.12.87-mt81. Evaluation of a newer kernel is the next phase after the confirmed V14 tests. |
+| Linux 7.x kernel | Built; hardware test pending | V15 contains Nura 7.3.7-mt81 and passed static verification. V14 remains the hardware-confirmed 6.12.87-mt81 fallback. |
 
 ## Audio findings
 
@@ -102,7 +105,8 @@ See [the audio diagnostic report](docs/AUDIO-UCM.md) and the
 
 ## Image versions and fallbacks
 
-The current v14 candidate is documented in [V14-IMAGE.md](docs/V14-IMAGE.md).
+The current v15 kernel-test candidate is documented in [V15-IMAGE.md](docs/V15-IMAGE.md).
+V14's confirmed fresh-boot results are documented in [V14-IMAGE.md](docs/V14-IMAGE.md).
 V13's confirmed fresh-boot results are documented in [V13-IMAGE.md](docs/V13-IMAGE.md).
 The previous v12, v11, and v10 images are documented in [V12-IMAGE.md](docs/V12-IMAGE.md),
 [V11-IMAGE.md](docs/V11-IMAGE.md), and [V10-IMAGE.md](docs/V10-IMAGE.md), and
@@ -115,7 +119,7 @@ To flash an image, identify the USB device carefully with `lsblk` first. **The
 following command erases the selected block device:**
 
 ```bash
-sudo dd if=kukui-omarchy-fennel-8g-v14.img of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=kukui-omarchy-fennel-8g-v15.img of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 Replace `/dev/sdX` with the whole USB device, not a partition. Static image
@@ -127,11 +131,12 @@ verification is not a substitute for a hardware boot test.
    as described in `docs/IMAGE.md` and `docs/CHROMEOS-REA.md`.
 2. Assemble and verify the image with `scripts/assemble-kukui-image.sh` and
    `scripts/verify-kukui.sh`.
-3. For the v11 shell/PAM changes, the v13 HDMI module/initramfs patch, and the
-   v14 userspace fixes, follow [V11-REPRODUCIBILITY.md](docs/V11-REPRODUCIBILITY.md),
-   [V13-IMAGE.md](docs/V13-IMAGE.md), and [V14-IMAGE.md](docs/V14-IMAGE.md).
+3. For the v11 shell/PAM changes, the v13 HDMI module/initramfs patch, the v14
+   userspace fixes, and the v15 kernel test, follow
+   [V11-REPRODUCIBILITY.md](docs/V11-REPRODUCIBILITY.md), [V13-IMAGE.md](docs/V13-IMAGE.md),
+   [V14-IMAGE.md](docs/V14-IMAGE.md), and [V15-IMAGE.md](docs/V15-IMAGE.md).
 4. Flash only after identifying the USB device with `lsblk`.
-5. Boot from USB-A and run the checklist in [V14-IMAGE.md](docs/V14-IMAGE.md).
+5. Boot from USB-A and run the checklist in [V15-IMAGE.md](docs/V15-IMAGE.md).
 6. Record the exact board model, kernel version, command output, and any failures.
 
 ## Orchard Linux PR preparation
@@ -165,7 +170,7 @@ Sources include the original ChromeOS recovery image (read-only analysis),
 Nura/pmOS MT8183 kernel support, Arch Linux ARM, the original Omarchy packages,
 and the distribution packages used for the v11 shell/PAM and v14 userspace fixes. See
 `docs/SOURCE-ATTRIBUTION.md`, `docs/SOURCES.md`,
-`docs/V11-REPRODUCIBILITY.md`, `docs/V13-IMAGE.md`, and `docs/V14-IMAGE.md` for provenance, pins,
+`docs/V11-REPRODUCIBILITY.md`, `docs/V13-IMAGE.md`, `docs/V14-IMAGE.md`, and `docs/V15-IMAGE.md` for provenance, pins,
 and reproduction steps.
 
 GPL-2.0-or-later. See `LICENSE`. Individual kernel patches retain their original

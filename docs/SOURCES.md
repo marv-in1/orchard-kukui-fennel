@@ -10,6 +10,7 @@ welche Informationen im Repository dokumentiert sind.
 |---|---|
 | Offizielles ChromeOS-Recovery-Image `16868.39.0` für Jacuzzi/Fennel | DTB-, Kernel-, Modul- und Firmware-Referenzen; ZIP-SHA-256 in [SOURCE-ATTRIBUTION.md](SOURCE-ATTRIBUTION.md) |
 | https://gitlab.nura.eco/nura/pmaports (Branch `v25.12`, Commit `70624fdb1b26e77ef1e2c1ced074c91e9e0c1dff`) | Nura-Kernel `linux-postmarketos-mediatek-mt81` 6.12.87, Kukui-Patches und Device-Rezepte |
+| https://mirror.nura.eco/postmarketos/main/aarch64/linux-nura-mediatek-mt81-7.3.7-r0.apk | Nura-7.3.7-Kernelpaket für V15; APK-SHA-256 `e56f8dbad4b9acd318b8bb3e5812183ced3925bc98a2bfdd9d7118e0a5ef5ee8` |
 | https://gitlab.com/postmarketOS/pmaports | Upstream-Kukui-Device-Definition und ältere pmOS-Referenzen |
 | https://github.com/OrchardLinux/orchard | Orchard-Gerätedaten, Schemas und Kompatibilitätsdokumentation |
 | https://github.com/OrchardLinux/packages | Orchard-Paketrezepte und signiertes `orchard-aarch64`-Release |
@@ -23,12 +24,14 @@ welche Informationen im Repository dokumentiert sind.
 
 ## Kernelinputs
 
-Der lokale Testkernel ist ein selbst gebauter **Nura/pmOS-6.12.87-mt81**-Stand:
-Upstream-Linux 6.12.87 plus Nura-/pmOS-Patches und eine projektspezifische
-Konfiguration. Das ältere pmOS-Rezept `linux-postmarketos-mediatek-mt8183`
-referenziert Linux 6.6.36; es ist nicht mit dem aktuellen 6.12.87-Build zu
-verwechseln. Orchard referenziert wiederum einen eigenen Kernelstand (Linux
-7.4.0) und ist für diesen PR gesondert zu betrachten.
+Der V14-Testkernel ist ein selbst gebauter **Nura/pmOS-6.12.87-mt81**-Stand.
+V15 verwendet stattdessen das fertige Nura-Paket `linux-nura-mediatek-mt81`
+**7.3.7-r0** mit Kernel-Release `7.3.7-mt81`; dessen Module und Initramfs wurden
+für den Arch-Testsystem-Neubau verwendet. Die V14-DTBs bleiben für diesen ersten
+Kernel-Test bewusst erhalten. Das ältere pmOS-Rezept
+`linux-postmarketos-mediatek-mt8183` referenziert Linux 6.6.36 und ist nicht mit
+diesen Builds zu verwechseln. Orchard referenziert wiederum einen eigenen
+Kernelstand und ist für einen PR gesondert zu betrachten.
 
 Die verwendeten Patches und Config-Dateien werden gegen die im Rezept
 hinterlegten Hashes geprüft. Eine Aktualisierung des Kernelstands erfordert

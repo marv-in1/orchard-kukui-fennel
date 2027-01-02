@@ -102,5 +102,5 @@ Omarchy shell so Qt loads `qt6-imageformats`. The build used changed-block
 synchronization rather than a second full root-filesystem copy to conserve disk
 space.
 
-This image does **not** contain a Linux 7.x kernel. Evaluation of a newer kernel
-is the next phase after these confirmed V14 tests.
+This image itself does **not** contain a Linux 7.x kernel. V15 evaluates the
+Nura 7.3.7 kernel separately; see [V15-IMAGE.md](V15-IMAGE.md).
