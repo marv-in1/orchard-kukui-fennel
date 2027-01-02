@@ -59,3 +59,12 @@ Abhängigkeitsinformation, kein eingebettetes Firmware-Blob.
 - [SOURCES.md](SOURCES.md): allgemeine Referenzquellen und Kernel-Pins
 - [CHROMEOS-REA.md](CHROMEOS-REA.md): konkrete Extraktions- und Vergleichsbefunde
 - [FENNEL.md](FENNEL.md): Board- und SKU-Hinweise
+
+## V11-Ergänzung
+
+Die V11-Testkandidatenänderungen sind in [V11-REPRODUCIBILITY.md](V11-REPRODUCIBILITY.md)
+dokumentiert. Dazu gehören die Paketversionen aus den konfigurierten Arch-/Omarchy-
+Repositories, der Original-Setup-Aufruf `omarchy-apply-lock`, die Ableitung des
+HDMI-DTB aus dem exakten v10-DTB und die Signatur-/Verifizierungs Schritte.
+Binäre Images, extrahierte DTBs, Paket-Caches und private Signierschlüssel werden
+nicht als Quellenartefakte in Git veröffentlicht.
