@@ -9,7 +9,8 @@
 - Size: 8 GiB (`8589934592` bytes)
 - SHA-256: `adc5cbaea23f61872aaf4e18c258da8851e6c5a38bd42c5a221574f27b7ccd62`
 - Status: statically verified; fresh hardware boot and core regression tests passed;
-  **Bluetooth headset pairing/audio remains unconfirmed**
+  Bluetooth audio is confirmed with **Sound On-Ear BT**, including reconnection
+  after suspend; QCA NVM and `bt-agent` warnings remain
 
 V14 remains the previous hardware-confirmed fallback and is preserved unchanged
 at SHA-256 `ab935110bfc29ce838f110631dff18bf7cbd17fb8e181bf3b8f1ff6a7f478e18`.
@@ -76,6 +77,10 @@ Confirmed on V15:
 - The user confirmed keyboard, touchpad, and touchscreen input.
 - `wlan0` using `ath10k_sdio` stayed connected to the FRITZ!Box with
   `192.168.178.40/24`, including after resume.
+- `Sound On-Ear BT` (`41:42:32:B4:A0:BB`) paired, became trusted and connected,
+  and its Bluetooth sink produced an audible test tone (`pw-cat` returned `0`).
+  It reconnected automatically after a second deep suspend/resume. Bluetooth
+  microphone input was not tested.
 - Short test tones were audible through both internal speakers and HDMI. Both
   `pw-cat` invocations returned `0`. The internal sink was restored to its
   original muted state after the test.
@@ -90,14 +95,12 @@ Confirmed on V15:
 
 Open issues and warnings:
 
-- Bluetooth discovery itself works when the scan session is kept open, but the
-  Fairbuds headset was not found in two held scans despite pairing mode being
-  activated. Pairing and Bluetooth audio are therefore not confirmed on V15.
-  The QCA6390 controller is present, but the kernel requests the missing
+- The earlier Fairbuds test was inconclusive because its batteries were empty.
+  Bluetooth was successfully tested with Sound On-Ear BT instead. The QCA6390
+  controller remains present, but the kernel requests the missing
   `qca/nvm_00440302_i2s.bin`; only other QCA NVM variants are installed.
   `bt-agent.service` also fails because `/usr/bin/bt-agent` is missing. No
-  firmware file was changed during diagnosis, and V15 Bluetooth audio is not
-  claimed as working.
+  firmware file was changed during diagnosis.
 - Kernel messages included a GPIO7 request conflict involving `2-002c` and
   `elan_i2c` `2-0015`, a long ASoC driver-name warning, a `Playback_2` backend
   warning, QCA NVM errors, and battery estimated-time/energy property errors.
